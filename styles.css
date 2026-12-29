@@ -202,3 +202,68 @@ h1,h2,h3,p{margin-top:0}
   color: #777;
   line-height: 1.5;
 }
+#authForm {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100%;
+  gap: 10px;
+}
+
+#authForm label,
+#authForm input:not([hidden]) {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+#authForm input {
+  margin: 0 0 12px 0;
+}
+
+#authForm [hidden] {
+  display: none !important;
+}
+#loginDialog {
+  display: block;
+  width: min(420px, calc(100% - 30px));
+}
+
+#loginDialog #authForm {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+#loginDialog #authForm label {
+  width: 100%;
+  display: block;
+}
+
+#loginDialog #authForm input:not([hidden]) {
+  width: 100% !important;
+  display: block !important;
+  margin: 5px 0 15px;
+}
+
+#loginDialog #authForm [hidden] {
+  display: none !important;
+}
+#loginDialog #authForm label {
+  display: block !important;
+  width: 100% !important;
+  margin-bottom: 8px !important;
+  clear: both !important;
+}
+
+#loginDialog #authForm input:not([hidden]) {
+  display: block !important;
+  width: 100% !important;
+  clear: both !important;
+  margin-bottom: 18px !important;
+}
+
+#loginDialog #authForm {
+  display: none !important;
+  width: 100% !important;
+}
