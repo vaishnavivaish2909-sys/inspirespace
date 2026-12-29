@@ -222,7 +222,7 @@ h1,h2,h3,p{margin-top:0}
 }
 
 #authForm [hidden] {
-  display: none !important;
+display: block !important;
 }
 #loginDialog {
   display: block;
