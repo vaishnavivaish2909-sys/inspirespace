@@ -333,3 +333,10 @@ h1,h2,h3,p{margin-top:0}
 .bookmark-row {
   margin-bottom: 12px;
 }
+#authForm #authName:not([hidden]) {
+  display: block !important;
+  width: 100% !important;
+  min-height: 42px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+}
