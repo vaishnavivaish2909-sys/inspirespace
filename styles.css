@@ -250,6 +250,3 @@ display: block !important;
   margin: 0 0 12px !important;
 }
 
-#loginDialog #authForm [hidden] {
-  display: none !important;
-}
