@@ -200,11 +200,13 @@ authForm.addEventListener("submit", async (event) => {
   result = await supabaseClient.auth.signUp({
     email,
     password,
-    options: {
-      data: {
-        display_name: fullName
-      }
-    }
+options: {
+  emailRedirectTo: "https://vaishnavivaish2909-sys.github.io/inspirespace/",
+  data: {
+    display_name: fullName
+  }
+}
+
   });
 }
 else {
