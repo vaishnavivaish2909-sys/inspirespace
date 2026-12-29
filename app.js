@@ -162,6 +162,63 @@ document.getElementById("closeDialog").addEventListener("click", () => postDialo
 document.getElementById("cancelDialog").addEventListener("click", () => postDialog.close());
 document.getElementById("loginBtn").addEventListener("click", () => loginDialog.showModal());
 document.getElementById("closeLogin").addEventListener("click", () => loginDialog.close());
+// Member profile dialog
+const profileDialog = document.getElementById("profileDialog");
+
+document.getElementById("profileBtn").addEventListener("click", async () => {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (!session) return;
+
+  const { data, error } = await supabaseClient
+    .from("profiles")
+    .select("display_name, bio")
+    .eq("id", session.user.id)
+    .single();
+
+  if (error) {
+    alert("Could not load profile: " + error.message);
+    return;
+  }
+
+  document.getElementById("profileName").value = data.display_name || "";
+  document.getElementById("profileBio").value = data.bio || "";
+
+  profileDialog.showModal();
+});
+
+document.getElementById("closeProfile").addEventListener("click", () => {
+  profileDialog.close();
+});
+document.getElementById("saveProfileBtn").addEventListener("click", async () => {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (!session) return;
+
+  const displayName = document.getElementById("profileName").value.trim();
+  const bio = document.getElementById("profileBio").value.trim();
+  const message = document.getElementById("profileMessage");
+
+  if (!displayName) {
+    message.textContent = "Please enter your name.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .update({
+      display_name: displayName,
+      bio: bio
+    })
+    .eq("id", session.user.id);
+
+  if (error) {
+    message.textContent = "Could not save profile: " + error.message;
+    return;
+  }
+
+  message.textContent = "Profile saved successfully!";
+});
 // InspireSpace member registration and login
 let isRegistering = false;
 
@@ -433,13 +490,14 @@ async function checkLoginStatus() {
     document.getElementById("memberEmail").textContent = session.user.email;
     document.getElementById("loginBtn").style.display = "none";
     document.getElementById("logoutBtn").style.display = "inline-block";
-
+document.getElementById("profileBtn").style.display = "inline-block";
   } else {
     console.log("No member is currently logged in.");
 
     document.getElementById("memberEmail").textContent = "";
     document.getElementById("loginBtn").style.display = "inline-block";
     document.getElementById("logoutBtn").style.display = "none";
+    document.getElementById("profileBtn").style.display = "none";
   }
 }
 
