@@ -498,6 +498,7 @@ document.getElementById("profileBtn").style.display = "inline-block";
     document.getElementById("loginBtn").style.display = "inline-block";
     document.getElementById("logoutBtn").style.display = "none";
     document.getElementById("profileBtn").style.display = "none";
+    document.getElementById("profileBtn").style.display = "none";
   }
 }
 
