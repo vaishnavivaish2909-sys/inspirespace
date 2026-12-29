@@ -247,7 +247,7 @@ display: block !important;
 }
 
 #loginDialog #authForm [hidden] {
-  display: none !important;
+  display: block !important;
 }
 #loginDialog #authForm label {
   display: block !important;
