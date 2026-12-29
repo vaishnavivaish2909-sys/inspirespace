@@ -30,6 +30,7 @@
     </nav>
     <div class="header-actions">
       <button class="btn btn-quiet" id="loginBtn">Log in</button>
+      <button class="btn btn-quiet" id="profileBtn" style="display: none;">My Profile</button>
       <span id="memberEmail"></span>
       <button class="btn btn-quiet" id="logoutBtn" style="display: none;">
   Log out
@@ -205,7 +206,24 @@
     <button type="button" id="authSwitch">Create an account</button>
   </p>
 </dialog>
+<dialog class="info-dialog" id="profileDialog">
+  <button class="close-dialog" id="closeProfile" aria-label="Close">×</button>
 
+  <div class="eyebrow">YOUR INSPIRESPACE ACCOUNT</div>
+  <h2>My Profile</h2>
+
+  <label for="profileName">Full Name</label>
+  <input type="text" id="profileName" placeholder="Enter your name">
+
+  <label for="profileBio">About Me</label>
+  <textarea id="profileBio" placeholder="Tell the community about yourself"></textarea>
+
+  <button class="btn btn-primary" id="saveProfileBtn">
+    Save Profile
+  </button>
+
+  <p id="profileMessage"></p>
+</dialog>
 <dialog class="info-dialog" id="readStoryDialog">
   <button class="close-dialog" id="closeStoryDialog" aria-label="Close">×</button>
   <div class="eyebrow">INSPIRESPACE COMMUNITY STORY</div>
