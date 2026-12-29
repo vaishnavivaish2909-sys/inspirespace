@@ -48,7 +48,7 @@ let posts = [];
 let activeCategory = "All";
 
 const grid = document.getElementById("articleGrid");
-const searchInput = document.getElementById("searchInput");
+const searchInput = document.getElementById("storySearch");
 const emptyState = document.getElementById("emptyState");
 const postDialog = document.getElementById("postDialog");
 const loginDialog = document.getElementById("loginDialog");
