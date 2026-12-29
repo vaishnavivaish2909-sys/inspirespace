@@ -267,3 +267,16 @@ h1,h2,h3,p{margin-top:0}
   display: none !important;
   width: 100% !important;
 }
+#loginDialog label[for="authEmail"],
+#loginDialog label[for="authPassword"] {
+  display: block !important;
+  width: 100% !important;
+  margin-top: 15px !important;
+}
+
+#loginDialog #authEmail,
+#loginDialog #authPassword {
+  display: block !important;
+  width: 100% !important;
+  margin-top: 8px !important;
+}
