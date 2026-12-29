@@ -105,7 +105,9 @@ function renderPosts() {
         <h3>${escapeHTML(post.title)}</h3>
         <p>${escapeHTML(post.excerpt)}</p>
         ${post.canDelete ? `<button class="delete-story-btn" data-delete-id="${post.id}">Delete story</button>` : ""}
-        <div class="article-meta">
+        <div class="article-meta"><button class="bookmark-btn" data-bookmark-id="${post.id}">
+  ${post.bookmarkedByMe ? "🔖 Saved" : "🔖 Bookmark"}
+</button>
           <span class="author"><span class="author-avatar">${escapeHTML(post.author.charAt(0).toUpperCase())}</span>${escapeHTML(post.author)}</span>
           <span>${escapeHTML(post.read || "New post")}</span>
         </div>
@@ -132,6 +134,27 @@ grid.querySelectorAll(".like-btn").forEach(button => {
 
 
     emptyState.classList.toggle("hidden", filtered.length !== 0);
+    // Display saved stories in My Bookmarks
+const bookmarksGrid = document.getElementById("bookmarksGrid");
+
+const savedPosts = posts.filter(post => post.bookmarkedByMe);
+
+bookmarksGrid.innerHTML = savedPosts.map(post => `
+  <article class="article-card" data-post-id="${post.id}">
+    <div class="article-image">
+      <img src="${escapeHTML(post.image || "https://images.unsplash.com/photo-1455390582262-044c352b9a9f?auto=format&fit=crop&w=900&q=80")}" alt="">
+      <span class="category-label">${escapeHTML(post.category)}</span>
+    </div>
+    <div class="article-body">
+      <h3>${escapeHTML(post.title)}</h3>
+      <p>${escapeHTML(post.excerpt)}</p>
+      <button class="bookmark-btn" data-bookmark-id="${post.id}">
+        🔖 Remove Bookmark
+      </button>
+      <p class="author">By ${escapeHTML(post.author)}</p>
+    </div>
+  </article>
+`).join("");
 }
 
 async function openPostDialog() {
@@ -431,7 +454,22 @@ if (namesError) {
 }
 
   const { data: { user } } = await supabaseClient.auth.getUser();
+// Get this member's bookmarks
+let bookmarksData = [];
 
+if (user) {
+  const { data, error: bookmarksError } = await supabaseClient
+    .from("bookmarks")
+    .select("post_id")
+    .eq("user_id", user.id);
+
+  if (bookmarksError) {
+    console.error("Error loading bookmarks:", bookmarksError.message);
+    return;
+  }
+
+  bookmarksData = data || [];
+}
   posts = data.map(post => {
     const postLikes = likesData.filter(
       like => like.post_id === post.id
@@ -451,6 +489,9 @@ title: post.title,
       likeCount: postLikes.length,
 likedByMe: user
   ? postLikes.some(like => like.user_id === user.id)
+  : false,
+  bookmarkedByMe: user
+  ? bookmarksData.some(bookmark => bookmark.post_id === post.id)
   : false,
 likedBy: likeNames
   .filter(like => like.post_id === post.id)
@@ -583,6 +624,50 @@ grid.addEventListener("click", async event => {
   }
 
   button.disabled = false;
+  await loadPosts();
+});
+// Save or remove a story bookmark
+grid.addEventListener("click", async event => {
+  const button = event.target.closest(".bookmark-btn");
+  if (!button) return;
+
+  const postId = button.dataset.bookmarkId;
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    alert("Please log in to bookmark a story.");
+    loginDialog.showModal();
+    return;
+  }
+
+  button.disabled = true;
+
+  const post = posts.find(item => item.id === postId);
+
+  if (post.bookmarkedByMe) {
+    const { error } = await supabaseClient
+      .from("bookmarks")
+      .delete()
+      .eq("post_id", postId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      alert("Could not remove bookmark: " + error.message);
+    }
+  } else {
+    const { error } = await supabaseClient
+      .from("bookmarks")
+      .insert({
+        post_id: postId,
+        user_id: user.id
+      });
+
+    if (error) {
+      alert("Could not save bookmark: " + error.message);
+    }
+  }
+
   await loadPosts();
 });
 // Delete your own story and uploaded image
