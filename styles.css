@@ -291,3 +291,42 @@ h1,h2,h3,p{margin-top:0}
   border-color: #8b5cf6;
   box-shadow: 0 0 5px rgba(139, 92, 246, 0.25);
 }
+/* Bookmark buttons */
+.bookmark-btn {
+  background: #eef2ff;
+  color: #3157d5;
+  border: 1px solid #dce4ff;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.bookmark-btn:hover {
+  background: #dce4ff;
+  transform: translateY(-2px);
+}
+
+.bookmark-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* My Bookmarks section */
+#myBookmarks {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px 70px;
+}
+
+#myBookmarks .article-grid {
+  margin-top: 20px;
+}
+
+@media (max-width: 680px) {
+  #myBookmarks {
+    padding: 0 20px 55px;
+  }
+}
