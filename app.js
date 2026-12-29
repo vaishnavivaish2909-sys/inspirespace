@@ -1,0 +1,593 @@
+// InspireSpace - Supabase connection
+const SUPABASE_URL = "https://obfdhqoshgfhnfnoccsb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_i4QosRg5IZXKWPaWkj5RMQ_PoOBQhCH";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+const starterPosts = [
+  {
+    id: 1, title: "Small habits that make learning easier", category: "Education",
+    excerpt: "A few practical ways to build a consistent learning routine and make progress one day at a time.",
+    author: "InspireSpace Team", date: "June 12, 2026", read: "4 min read",
+    image: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    id: 2, title: "Useful digital tools for everyday creativity", category: "Technology",
+    excerpt: "Explore simple tools that can help you organise ideas, learn new skills and bring projects to life.",
+    author: "Aarav M.", date: "June 10, 2026", read: "5 min read",
+    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    id: 3, title: "What we learn when we come together", category: "Activities",
+    excerpt: "Community activities create opportunities to exchange knowledge, build confidence and make connections.",
+    author: "InspireSpace Team", date: "June 08, 2026", read: "3 min read",
+    image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    id: 4, title: "Make room for a more balanced day", category: "Lifestyle",
+    excerpt: "A thoughtful approach to planning your day, protecting your focus and making time for what matters.",
+    author: "Mira S.", date: "June 05, 2026", read: "4 min read",
+    image: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    id: 5, title: "A beginner's guide to sharing your ideas online", category: "Technology",
+    excerpt: "Start with a clear message, useful details and a point of view that makes your contribution valuable.",
+    author: "InspireSpace Team", date: "June 02, 2026", read: "6 min read",
+    image: "https://images.unsplash.com/photo-1455390582262-044c352b9a9f?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    id: 6, title: "Celebrate the progress you make", category: "Lifestyle",
+    excerpt: "Progress is not always dramatic. Learn to notice small wins and use them to keep moving forward.",
+    author: "Nisha K.", date: "May 29, 2026", read: "3 min read",
+    image: "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=900&q=80"
+  }
+];
+let posts = [];
+let activeCategory = "All";
+
+const grid = document.getElementById("articleGrid");
+const searchInput = document.getElementById("searchInput");
+const emptyState = document.getElementById("emptyState");
+const postDialog = document.getElementById("postDialog");
+const loginDialog = document.getElementById("loginDialog");
+const postForm = document.getElementById("postForm");
+const toast = document.getElementById("toast");
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function formatStoryContent(markdown) {
+  const safe = escapeHTML(markdown || "");
+
+  return safe
+    .split(/\n{2,}/)
+    .map(block => {
+      if (block.startsWith("## ")) {
+        return `<h2>${block.slice(3)}</h2>`;
+      }
+
+      if (block.startsWith("# ")) {
+        return `<h2>${block.slice(2)}</h2>`;
+      }
+
+      return `<p>${block
+        .replace(/\n/g, "<br>")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</p>`;
+    })
+    .join("");
+}
+
+function renderPosts() {
+  const query = searchInput.value.trim().toLowerCase();
+  const filtered = posts.filter(post => {
+    const categoryMatch = activeCategory === "All" || post.category === activeCategory;
+    const searchMatch = `${post.title} ${post.excerpt} ${post.author} ${post.category}`.toLowerCase().includes(query);
+    return categoryMatch && searchMatch;
+  
+  });
+
+  grid.innerHTML = filtered.map(post => `
+    <article class="article-card" data-post-id="${post.id}">
+      <div class="article-image">
+        <img src="${escapeHTML(post.image || "https://images.unsplash.com/photo-1455390582262-044c352b9a9f?auto=format&fit=crop&w=900&q=80")}" alt="" loading="lazy">
+        <span class="category-label">${escapeHTML(post.category)}</span>
+      </div>
+      <div class="article-body">
+        <h3>${escapeHTML(post.title)}</h3>
+        <p>${escapeHTML(post.excerpt)}</p>
+        ${post.canDelete ? `<button class="delete-story-btn" data-delete-id="${post.id}">Delete story</button>` : ""}
+        <div class="article-meta">
+          <span class="author"><span class="author-avatar">${escapeHTML(post.author.charAt(0).toUpperCase())}</span>${escapeHTML(post.author)}</span>
+          <span>${escapeHTML(post.read || "New post")}</span>
+        </div>
+      <div class="like-section">
+  <button class="like-btn" data-like-id="${post.id}">
+    ❤️ <span class="like-count">0</span>
+  </button>
+
+  ${post.likedBy && post.likedBy.length
+    ? `<p class="liked-by">Liked by ${post.likedBy.slice(0, 3).map(escapeHTML).join(", ")}${post.likedBy.length > 3 ? ` and ${post.likedBy.length - 3} others` : ""}</p>`
+    : ""}
+</div>  
+      </div>
+    </article>`).join("");
+grid.querySelectorAll(".like-btn").forEach(button => {
+  const postId = button.dataset.likeId;
+  const post = posts.find(item => String(item.id) === postId);
+
+  if (!post) return;
+
+  button.querySelector(".like-count").textContent = post.likeCount || 0;
+  button.classList.toggle("liked", post.likedByMe || false);
+});
+
+
+    emptyState.classList.toggle("hidden", filtered.length !== 0);
+}
+
+async function openPostDialog() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (!session) {
+    alert("Please log in to write a post on InspireSpace.");
+    loginDialog.showModal();
+    return;
+  }
+
+  postForm.reset();
+  document.getElementById("formFeedback").textContent = "";
+  postDialog.showModal();
+}
+
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+document.querySelectorAll("#headerWriteBtn, #heroWriteBtn, #bannerWriteBtn").forEach(button => {
+  button.addEventListener("click", openPostDialog);
+});
+document.getElementById("closeDialog").addEventListener("click", () => postDialog.close());
+document.getElementById("cancelDialog").addEventListener("click", () => postDialog.close());
+document.getElementById("loginBtn").addEventListener("click", () => loginDialog.showModal());
+document.getElementById("closeLogin").addEventListener("click", () => loginDialog.close());
+// InspireSpace member registration and login
+let isRegistering = false;
+
+const authForm = document.getElementById("authForm");
+const authSwitch = document.getElementById("authSwitch");
+const authHeading = document.getElementById("authHeading");
+const authSubmit = document.getElementById("authSubmit");
+const authMessage = document.getElementById("authMessage");
+
+authSwitch.addEventListener("click", () => {
+  isRegistering = !isRegistering;
+
+  authHeading.textContent = isRegistering ? "Create Account" : "Member Login";
+  document.getElementById("authName").hidden = !isRegistering;
+document.getElementById("authNameLabel").hidden = !isRegistering;
+document.getElementById("authName").required = isRegistering;
+  authSubmit.textContent = isRegistering ? "Register" : "Log In";
+  authSwitch.textContent = isRegistering ? "Log in instead" : "Create an account";
+  authMessage.textContent = "";
+});
+
+authForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("authEmail").value;
+  const password = document.getElementById("authPassword").value;
+
+  authSubmit.disabled = true;
+  authMessage.textContent = "Please wait...";
+
+  let result;
+
+  if (isRegistering) {
+  const fullName = document.getElementById("authName").value.trim();
+
+  result = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        display_name: fullName
+      }
+    }
+  });
+}
+else {
+    result = await supabaseClient.auth.signInWithPassword({ email, password });
+  }
+
+  authSubmit.disabled = false;
+
+  if (result.error) {
+    authMessage.textContent = result.error.message;
+    return;
+  }
+
+  authMessage.textContent = isRegistering
+    ? "Registration successful! Check your email if confirmation is required."
+    : "Login successful! Welcome to InspireSpace.";
+
+  if (!isRegistering && result.data.session) {
+    loginDialog.close();
+  }
+});
+
+postForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!postForm.reportValidity()) return;
+
+  const data = new FormData(postForm);
+  const content = String(data.get("content")).trim();
+
+  const { data: { session } } =
+    await supabaseClient.auth.getSession();
+
+  if (!session) {
+    alert("Please log in before submitting your story.");
+    return;
+  }
+
+  let imageUrl = "https://images.unsplash.com/photo-1455390582262-044c352b9a9f?auto=format&fit=crop&w=900&q=80";
+
+  // Upload selected image to Supabase Storage
+  const imageFile = data.get("storyImage");
+
+  if (imageFile && imageFile.size > 0) {
+    const fileExtension = imageFile.name.split(".").pop();
+    const filePath = `${session.user.id}/${Date.now()}.${fileExtension}`;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from("story-images")
+      .upload(filePath, imageFile);
+
+    if (uploadError) {
+      alert("Image upload failed: " + uploadError.message);
+      return;
+    }
+
+    const { data: imageData } = supabaseClient
+      .storage
+      .from("story-images")
+      .getPublicUrl(filePath);
+
+    imageUrl = imageData.publicUrl;
+  }
+
+  const post = {
+    author: String(data.get("author")).trim(),
+    title: String(data.get("title")).trim(),
+    category: String(data.get("category")),
+    excerpt: String(data.get("excerpt")).trim(),
+    content,
+    image: imageUrl
+  };
+
+  const { data: savedPost, error } = await supabaseClient
+    .from("posts")
+    .insert({
+      author_id: session.user.id,
+      title: post.title,
+      category: post.category,
+      excerpt: post.excerpt,
+      content: post.content,
+      image_url: post.image
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Post saving error:", error.message);
+    alert("Could not save your story: " + error.message);
+    return;
+  }
+
+  post.id = savedPost.id;
+  posts = [post, ...posts];
+
+  postDialog.close();
+  activeCategory = "All";
+
+  document.querySelectorAll(".filter-chip").forEach(chip => {
+    chip.classList.toggle(
+      "selected",
+      chip.dataset.category === "All"
+    );
+  });
+
+  searchInput.value = "";
+  renderPosts();
+
+  showToast("Your story was submitted successfully!");
+});
+
+document.querySelectorAll(".filter-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    activeCategory = chip.dataset.category;
+    document.querySelectorAll(".filter-chip").forEach(item => item.classList.toggle("selected", item === chip));
+    renderPosts();
+  });
+});
+searchInput.addEventListener("input", renderPosts);
+document.getElementById("allPostsBtn").addEventListener("click", () => {
+  activeCategory = "All";
+  searchInput.value = "";
+  document.querySelectorAll(".filter-chip").forEach(chip => chip.classList.toggle("selected", chip.dataset.category === "All"));
+  renderPosts();
+});
+const menuToggle = document.getElementById("menuToggle");
+const mainNav = document.getElementById("mainNav");
+menuToggle.addEventListener("click", () => {
+  const open = mainNav.classList.toggle("open");
+  menuToggle.setAttribute("aria-expanded", String(open));
+});
+mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+  mainNav.classList.remove("open");
+  menuToggle.setAttribute("aria-expanded", "false");
+}));
+
+async function loadPosts() {
+  const { data, error } = await supabaseClient
+    .from("published_posts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Error loading posts:", error.message);
+    return;
+  }
+
+  // Get shared likes from Supabase
+  const { data: likesData, error: likesError } = await supabaseClient
+    .from("likes")
+    .select("post_id, user_id");
+
+  if (likesError) {
+    console.error("Error loading likes:", likesError.message);
+    return;
+  }
+  // Get names of members who liked each story
+const { data: likeNames, error: namesError } = await supabaseClient
+  .from("story_like_names")
+  .select("post_id, display_name");
+
+if (namesError) {
+  console.error("Error loading like names:", namesError.message);
+  return;
+}
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  posts = data.map(post => {
+    const postLikes = likesData.filter(
+      like => like.post_id === post.id
+    );
+
+    return {
+      id: post.id,
+author_id: post.author_id,
+canDelete: user && post.author_id === user.id,
+title: post.title,
+      category: post.category,
+      excerpt: post.excerpt || "",
+      content: post.content || "",
+      author: post.display_name || "InspireSpace Member",
+      image: post.image_url,
+      read: "Community story",
+      likeCount: postLikes.length,
+likedByMe: user
+  ? postLikes.some(like => like.user_id === user.id)
+  : false,
+likedBy: likeNames
+  .filter(like => like.post_id === post.id)
+  .map(like => like.display_name)
+    };
+  });
+
+  renderPosts();
+}
+
+
+loadPosts();
+
+// Test InspireSpace Supabase connection
+async function testSupabaseConnection() {
+  const { data, error } = await supabaseClient
+    .from("published_posts")
+    .select("id")
+    .limit(1);
+
+  if (error) {
+    console.error("Supabase connection error:", error.message);
+  } else {
+    console.log("InspireSpace connected to Supabase successfully!");
+  }
+}
+
+testSupabaseConnection();
+
+// Check whether a member is already logged in
+async function checkLoginStatus() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (session) {
+    console.log("Welcome back to InspireSpace!");
+
+    document.getElementById("memberEmail").textContent = session.user.email;
+    document.getElementById("loginBtn").style.display = "none";
+    document.getElementById("logoutBtn").style.display = "inline-block";
+
+  } else {
+    console.log("No member is currently logged in.");
+
+    document.getElementById("memberEmail").textContent = "";
+    document.getElementById("loginBtn").style.display = "inline-block";
+    document.getElementById("logoutBtn").style.display = "none";
+  }
+}
+
+checkLoginStatus();
+
+// InspireSpace logout
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout failed: " + error.message);
+    return;
+  }
+
+  document.getElementById("memberEmail").textContent = "";
+  document.getElementById("loginBtn").style.display = "inline-block";
+  document.getElementById("logoutBtn").style.display = "none";
+
+  alert("You have logged out successfully!");
+});
+
+const readStoryDialog = document.getElementById("readStoryDialog");
+
+grid.addEventListener("click", event => {
+  if (event.target.closest(".delete-story-btn")) return;
+  const card = event.target.closest(".article-card");
+  if (!card) return;
+
+  const post = posts.find(item => String(item.id) === card.dataset.postId);
+  if (!post) return;
+const storyImage = document.getElementById("readStoryImage");
+storyImage.src = post.image || "https://images.unsplash.com/photo-1455390582262-044c352b9a9f?auto=format&fit=crop&w=900&q=80";
+storyImage.alt = post.title;
+  document.getElementById("readStoryTitle").textContent = post.title;
+  document.getElementById("readStoryAuthor").textContent = "By " + post.author;
+  document.getElementById("readStoryCategory").textContent = post.category;
+  document.getElementById("readStoryContent").innerHTML = formatStoryContent(post.content || post.excerpt);
+  readStoryDialog.showModal();
+});
+
+document.getElementById("closeStoryDialog").addEventListener("click", () => {
+  readStoryDialog.close();
+});
+// Shared Supabase Like feature
+grid.addEventListener("click", async event => {
+  const button = event.target.closest(".like-btn");
+  if (!button) return;
+
+  const postId = button.dataset.likeId;
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    alert("Please log in to like a story.");
+    loginDialog.showModal();
+    return;
+  }
+
+  button.disabled = true;
+
+  if (button.classList.contains("liked")) {
+    const { error } = await supabaseClient
+      .from("likes")
+      .delete()
+      .eq("post_id", postId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      alert("Could not remove like: " + error.message);
+    }
+  } else {
+    const { error } = await supabaseClient
+      .from("likes")
+      .insert({
+        post_id: postId,
+        user_id: user.id
+      });
+
+    if (error) {
+      alert("Could not like story: " + error.message);
+    }
+  }
+
+  button.disabled = false;
+  await loadPosts();
+});
+// Delete your own story and uploaded image
+grid.addEventListener("click", async event => {
+  const button = event.target.closest(".delete-story-btn");
+  if (!button) return;
+
+  const postId = button.dataset.deleteId;
+
+  if (!confirm("Are you sure you want to delete this story?")) {
+    return;
+  }
+
+  button.disabled = true;
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    alert("Please log in first.");
+    button.disabled = false;
+    return;
+  }
+
+  // Get the story image URL
+  const { data: story, error: fetchError } = await supabaseClient
+    .from("posts")
+    .select("image_url")
+    .eq("id", postId)
+    .single();
+
+  if (fetchError) {
+    alert("Could not find story: " + fetchError.message);
+    button.disabled = false;
+    return;
+  }
+
+  // Delete the story
+  const { error } = await supabaseClient
+    .from("posts")
+    .delete()
+    .eq("id", postId);
+
+  if (error) {
+    alert("Could not delete story: " + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  // Delete its uploaded image from Storage
+  const imageUrl = story.image_url || "";
+  const marker = "/storage/v1/object/public/story-images/";
+  const imagePath = imageUrl.includes(marker)
+    ? decodeURIComponent(imageUrl.split(marker)[1].split("?")[0])
+    : null;
+
+  if (imagePath && imagePath.split("/")[0] === user.id) {
+    const { error: imageError } = await supabaseClient
+      .storage
+      .from("story-images")
+      .remove([imagePath]);
+
+    if (imageError) {
+      console.error("Image deletion error:", imageError.message);
+    }
+  }
+
+  await loadPosts();
+  showToast("Your story was deleted successfully!");
+});

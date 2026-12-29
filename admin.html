@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | InspireSpace</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <h1>InspireSpace Admin</h1>
+    <a href="index.html">Back to Website</a>
+  </header>
+
+  <main class="container">
+    <h2>Story Management</h2>
+    <p>Review and manage community submissions.</p>
+
+    <div id="adminMessage">Checking administrator access...</div>
+
+    <section>
+      <h3>Pending Stories</h3>
+      <div id="pendingPosts"></div>
+    </section>
+    <section>
+  <h3>All Stories</h3>
+
+  <div class="story-filters">
+    <button class="btn btn-primary" data-filter="all">All</button>
+    <button class="btn btn-quiet" data-filter="pending">Pending</button>
+    <button class="btn btn-quiet" data-filter="published">Published</button>
+    <button class="btn btn-quiet" data-filter="rejected">Rejected</button>
+    <button class="btn btn-quiet" data-filter="archived">Archived</button>
+  </div>
+
+  <div id="allPosts"></div>
+</section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="admin.js"></script>
+
+</body>
+</html>

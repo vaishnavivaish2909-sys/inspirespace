@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="InspireSpire is a Where Ideas Come to Life. platform to discover, create and share ideas, stories and activities.">
+  <title>InspireSpire — Where Ideas Come to Life.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">
+    <span class="announcement-dot"></span>
+    A community for curious minds and creative voices
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="InspireSpace home">
+  <span class="brand-mark">I</span>
+  <span>Inspire<span class="brand-accent">Space</span></span>
+</a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="mainNav">
+      <a class="nav-link active" href="#home">Home</a>
+      <a class="nav-link" href="#explore">Explore</a>
+      <a class="nav-link" href="#activities">Activities</a>
+      <a class="nav-link" href="#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <button class="btn btn-quiet" id="loginBtn">Log in</button>
+      <span id="memberEmail"></span>
+      <button class="btn btn-quiet" id="logoutBtn" style="display: none;">
+  Log out
+</button>
+      <button class="btn btn-primary" id="headerWriteBtn">Write a post <span aria-hidden="true">↗</span></button>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR IDEAS BELONG HERE</div>
+        <h1>Discover ideas.<br><span class="gradient-text">Share your voice.</span></h1>
+        <p class="hero-description">A welcoming space to read stories, share what you know, and bring your experiences to a wider community.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-large" href="#explore">Explore stories <span>→</span></a>
+          <button class="btn btn-outline btn-large" id="heroWriteBtn">Start writing</button>
+        </div>
+        <div class="hero-note">
+          <div class="avatar-stack"><span>R</span><span>A</span><span>M</span><span>+</span></div>
+          <span><strong>One community.</strong> Many perspectives.</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Abstract editorial illustration">
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="art-card art-card-main">
+          <div class="art-card-top"><span class="mini-logo">ov.</span><span>COMMUNITY NOTES</span></div>
+          <div class="art-quote">“Every idea<br>starts with<br><em>a voice.</em>”</div>
+          <div class="art-card-bottom"><span class="art-line"></span><span>InspireSpace / 001</span></div>
+        </div>
+        <div class="floating-tag tag-top">✳ Create</div>
+        <div class="floating-tag tag-bottom">↗ Connect</div>
+        <div class="art-spark spark-one">✳</div>
+        <div class="art-spark spark-two">✦</div>
+      </div>
+    </section>
+
+    <section class="value-strip" aria-label="Platform highlights">
+      <div><span class="value-icon">✎</span><span><strong>Write freely</strong><small>Share your perspective</small></span></div>
+      <div><span class="value-icon">◎</span><span><strong>Explore widely</strong><small>Discover fresh ideas</small></span></div>
+      <div><span class="value-icon">↗</span><span><strong>Grow together</strong><small>Be part of the community</small></span></div>
+    </section>
+
+    <section class="content-section" id="explore">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow">THE COMMUNITY JOURNAL</div>
+          <h2>Stories worth <span class="gradient-text">sharing.</span></h2>
+          <p>Ideas, experiences and useful things from the community.</p>
+        </div>
+        <button class="text-link" id="allPostsBtn">View all posts <span>→</span></button>
+      </div>
+
+      <div class="filter-row">
+        <div class="category-filters" id="categoryFilters">
+          <button class="filter-chip selected" data-category="All">All stories</button>
+          <button class="filter-chip" data-category="Education">Education</button>
+          <button class="filter-chip" data-category="Technology">Technology</button>
+          <button class="filter-chip" data-category="Activities">Activities</button>
+          <button class="filter-chip" data-category="Lifestyle">Lifestyle</button>
+        </div>
+        <label class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="Search stories..." aria-label="Search stories">
+        </label>
+      </div>
+
+      <div class="article-grid" id="articleGrid" aria-live="polite"></div>
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">⌕</div>
+        <h3>No stories found</h3>
+        <p>Try another search term or category.</p>
+      </div>
+    </section>
+
+    <section class="contribute-banner" id="activities">
+      <div class="contribute-symbol">✳</div>
+      <div class="contribute-copy">
+        <div class="eyebrow light-eyebrow">YOUR STORY MATTERS</div>
+        <h2>Have something<br>to share with the world?</h2>
+        <p>Publish an idea, tell a story, share an activity or teach the community something new.</p>
+      </div>
+      <button class="btn btn-light btn-large" id="bannerWriteBtn">Share your story <span>→</span></button>
+      <div class="banner-decoration">INSPIRE<br>SPACE</div>
+    </section>
+
+    <section class="about-section" id="about">
+      <div class="about-label">A LITTLE ABOUT US</div>
+      <div>
+        <h2>A space built around<br><span class="gradient-text">people and ideas.</span></h2>
+        <p>InspireSpace is a Where Ideas Come to Life. concept where everyone can discover useful content and contribute their own. Whether it is a personal experience, an educational guide, a creative project or a community update, there is room for your voice.</p>
+      </div>
+      <div class="about-stat"><strong>01</strong><span>Shared curiosity<br>starts here.</span></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="#home">
+  <span class="brand-mark">I</span>
+  <span>Inspire<span class="brand-accent">Space</span></span>
+</a>
+    <p>Where Ideas Come to Life.</p>
+    <div class="footer-links"><a href="#about">About</a><a href="#explore">Explore</a><a href="mailto:hello@example.com">Contact</a></div>
+    <small>© <span id="year"></span> InspireSpace. A community for every voice.</small>
+  </footer>
+
+  <dialog class="post-dialog" id="postDialog">
+    <form id="postForm" method="dialog">
+      <div class="dialog-heading">
+        <div><div class="eyebrow">CONTRIBUTE TO InspireSpace</div><h2>Write a story</h2></div>
+        <button type="button" class="close-dialog" id="closeDialog" aria-label="Close">×</button>
+      </div>
+      <p class="dialog-intro">Share something useful, interesting or meaningful with the community.</p>
+      <label class="form-label">Your name<input name="author" required maxlength="60" placeholder="e.g. Your name"></label>
+      <label class="form-label">Story title<input name="title" required maxlength="100" placeholder="Give your story a clear title"></label>
+      <label class="form-label">Category
+        <select name="category" required>
+          <option value="Education">Education</option><option value="Technology">Technology</option>
+          <option value="Activities">Activities</option><option value="Lifestyle">Lifestyle</option><option value="Other">Other</option>
+        </select>
+      </label>
+      <label class="form-label">Short description<textarea name="excerpt" required maxlength="180" rows="2" placeholder="A short introduction to your story..."></textarea></label>
+      <label class="form-label">Story content<textarea name="content" required minlength="30" rows="5" placeholder="Write your story here (at least 30 characters)..."></textarea></label>
+      <label class="form-label">
+  Upload story image
+  <input
+    type="file"
+    name="storyImage"
+    id="storyImage"
+    accept="image/*"
+  >
+</label>
+      <div class="notice"><span>ⓘ</span> Demo mode: submissions are saved only in this browser. In the live platform, posts should go to admin review before publication.</div>
+      <div class="dialog-actions"><button type="button" class="btn btn-quiet" id="cancelDialog">Cancel</button><button type="submit" class="btn btn-primary">Submit story <span>→</span></button></div>
+      <p class="form-feedback" id="formFeedback" role="status"></p>
+    </form>
+  </dialog>
+
+  
+<dialog class="info-dialog" id="loginDialog">
+  <div class="dialog-heading">
+    <div>
+      <div class="eyebrow">WELCOME TO INSPIRESPACE</div>
+      <h2 id="authHeading">Member Login</h2>
+    </div>
+    <button class="close-dialog" id="closeLogin" aria-label="Close">×</button>
+  </div>
+
+  <form id="authForm">
+    <label for="authName" id="authNameLabel" hidden>Full Name</label>
+<input
+  type="text"
+  id="authName"
+  placeholder="Enter your full name"
+  hidden
+>
+    <label for="authEmail">Email address</label>
+    <input type="email" id="authEmail" required placeholder="Enter your email">
+
+    <label for="authPassword">Password</label>
+    <input type="password" id="authPassword" required minlength="6" placeholder="At least 6 characters">
+
+    <p id="authMessage"></p>
+
+    <button type="submit" class="btn btn-primary" id="authSubmit">
+      Log In
+    </button>
+  </form>
+
+  <p>
+    New to InspireSpace?
+    <button type="button" id="authSwitch">Create an account</button>
+  </p>
+</dialog>
+
+<dialog class="info-dialog" id="readStoryDialog">
+  <button class="close-dialog" id="closeStoryDialog" aria-label="Close">×</button>
+  <div class="eyebrow">INSPIRESPACE COMMUNITY STORY</div>
+  <img id="readStoryImage" class="read-story-image" src="" alt="Story image">
+  <h2 id="readStoryTitle"></h2>
+  <p id="readStoryAuthor"></p>
+  <p id="readStoryCategory"></p>
+  <div id="readStoryContent"></div>
+</dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
+</body>
+</html>
