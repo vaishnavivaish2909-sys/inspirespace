@@ -105,9 +105,13 @@ function renderPosts() {
         <h3>${escapeHTML(post.title)}</h3>
         <p>${escapeHTML(post.excerpt)}</p>
         ${post.canDelete ? `<button class="delete-story-btn" data-delete-id="${post.id}">Delete story</button>` : ""}
-        <div class="article-meta"><button class="bookmark-btn" data-bookmark-id="${post.id}">
-  ${post.bookmarkedByMe ? "🔖 Saved" : "🔖 Bookmark"}
-</button>
+        <div class="bookmark-row">
+  <button class="bookmark-btn" data-bookmark-id="${post.id}">
+    ${post.bookmarkedByMe ? "🔖 Saved" : "🔖 Bookmark"}
+  </button>
+</div>
+
+<div class="article-meta">
           <span class="author"><span class="author-avatar">${escapeHTML(post.author.charAt(0).toUpperCase())}</span>${escapeHTML(post.author)}</span>
           <span>${escapeHTML(post.read || "New post")}</span>
         </div>
