@@ -138,6 +138,36 @@ grid.querySelectorAll(".like-btn").forEach(button => {
 
 
     emptyState.classList.toggle("hidden", filtered.length !== 0);
+    // Display my own stories
+const myStoriesGrid = document.getElementById("myStoriesGrid");
+
+const myStories = posts.filter(post => post.canDelete);
+
+myStoriesGrid.innerHTML = myStories.map(post => `
+  <article class="article-card">
+    <div class="article-body">
+      <span class="category-label">${escapeHTML(post.category)}</span>
+      <h3>${escapeHTML(post.title)}</h3>
+      <p>${escapeHTML(post.excerpt)}</p>
+      <p class="author">By ${escapeHTML(post.author)}</p>
+    </div>
+  </article>
+`).join("");
+// Display my liked stories
+const myLikedStoriesGrid = document.getElementById("myLikedStoriesGrid");
+
+const myLikedStories = posts.filter(post => post.likedByMe);
+
+myLikedStoriesGrid.innerHTML = myLikedStories.map(post => `
+  <article class="article-card">
+    <div class="article-body">
+      <span class="category-label">${escapeHTML(post.category)}</span>
+      <h3>${escapeHTML(post.title)}</h3>
+      <p>${escapeHTML(post.excerpt)}</p>
+      <p class="author">By ${escapeHTML(post.author)}</p>
+    </div>
+  </article>
+`).join("");
     // Display saved stories in My Bookmarks
 const bookmarksGrid = document.getElementById("bookmarksGrid");
 
@@ -477,6 +507,22 @@ if (user) {
   }
 
   bookmarksData = data || [];
+  // Get this member's liked stories
+var likedStoriesData = [];
+
+if (user) {
+  const { data, error: likedStoriesError } = await supabaseClient
+    .from("likes")
+    .select("post_id")
+    .eq("user_id", user.id);
+
+  if (likedStoriesError) {
+    console.error("Error loading liked stories:", likedStoriesError.message);
+    return;
+  }
+
+  likedStoriesData = data || [];
+}
 }
   posts = data.map(post => {
     const postLikes = likesData.filter(
@@ -500,6 +546,9 @@ likedByMe: user
   : false,
   bookmarkedByMe: user
   ? bookmarksData.some(bookmark => bookmark.post_id === post.id)
+  : false,
+  likedByMe: user
+  ? likedStoriesData.some(like => like.post_id === post.id)
   : false,
 likedBy: likeNames
   .filter(like => like.post_id === post.id)
@@ -540,12 +589,14 @@ async function checkLoginStatus() {
     document.getElementById("loginBtn").style.display = "none";
     document.getElementById("logoutBtn").style.display = "inline-block";
 document.getElementById("profileBtn").style.display = "inline-block";
+document.getElementById("dashboardBtn").style.display = "inline-block";
   } else {
     console.log("No member is currently logged in.");
 
     document.getElementById("memberEmail").textContent = "";
     document.getElementById("loginBtn").style.display = "inline-block";
     document.getElementById("logoutBtn").style.display = "none";
+    document.getElementById("dashboardBtn").style.display = "none";
     document.getElementById("profileBtn").style.display = "none";
     document.getElementById("profileBtn").style.display = "none";
   }
@@ -744,4 +795,36 @@ grid.addEventListener("click", async event => {
 
   await loadPosts();
   showToast("Your story was deleted successfully!");
+});
+// Open Dashboard
+document.getElementById("dashboardBtn").addEventListener("click", () => {
+  document.getElementById("dashboardDialog").showModal();
+});
+
+// Close Dashboard
+document.getElementById("closeDashboard").addEventListener("click", () => {
+  document.getElementById("dashboardDialog").close();
+});
+document.getElementById("dashboardProfile").addEventListener("click", () => {
+  document.getElementById("dashboardDialog").close();
+  document.getElementById("profileBtn").click();
+});
+document.getElementById("dashboardBookmarks").addEventListener("click", () => {
+  document.getElementById("dashboardDialog").close();
+
+  document.getElementById("myBookmarks").scrollIntoView({
+    behavior: "smooth"
+  });
+});
+document.getElementById("dashboardStories").addEventListener("click", () => {
+  document.getElementById("dashboardDialog").close();
+  document.getElementById("myStories").scrollIntoView({
+    behavior: "smooth"
+  });
+});
+document.getElementById("dashboardLikes").addEventListener("click", () => {
+  document.getElementById("dashboardDialog").close();
+  document.getElementById("myLikedStories").scrollIntoView({
+    behavior: "smooth"
+  });
 });
