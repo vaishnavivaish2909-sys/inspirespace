@@ -902,10 +902,20 @@ function openProfileImage() {
   window.open(imageUrl, "_blank");
 }
 // Open file picker when Edit Photo is clicked
-document.getElementById("editProfilePhoto").addEventListener("click", () => {
-  document.getElementById("profileAvatar").click();
+const editPhotoButton = document.getElementById("editProfilePhoto");
+const avatarInput = document.getElementById("profileAvatar");
+const deletePhotoButton = document.getElementById("deleteProfilePhoto");
+
+editPhotoButton.addEventListener("click", () => {
+  avatarInput.click();
 });
 
+deletePhotoButton.addEventListener("click", () => {
+  document.getElementById("profileAvatarPreview").src =
+    "https://via.placeholder.com/120";
+
+  avatarInput.value = "";
+});
 // Preview selected profile picture
 document.getElementById("profileAvatar").addEventListener("change", event => {
   const file = event.target.files[0];
