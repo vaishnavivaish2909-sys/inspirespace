@@ -344,3 +344,7 @@ h1,h2,h3,p{margin-top:0}
 #loginDialog #authForm #authName[hidden] {
   display: none !important;
 }
+#loginDialog #authForm label#authNameLabel[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+}
