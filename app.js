@@ -861,3 +861,12 @@ document.getElementById("dashboardLikes").addEventListener("click", () => {
     });
   }, 200);
 });
+// Preview selected profile picture
+document.getElementById("profileAvatar").addEventListener("change", event => {
+  const file = event.target.files[0];
+
+  if (file) {
+    document.getElementById("profileAvatarPreview").src =
+      URL.createObjectURL(file);
+  }
+});
