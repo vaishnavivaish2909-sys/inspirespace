@@ -974,6 +974,113 @@ function updatePhotoEditor() {
 
   ctx.restore();
 }
+// Move and resize the crop selection
+const cropSelection = document.getElementById("cropSelection");
+const cropContainer = document.getElementById("cropContainer");
+
+let cropAction = null;
+let startX = 0;
+let startY = 0;
+let startLeft = 0;
+let startTop = 0;
+let startWidth = 0;
+let startHeight = 0;
+
+cropSelection.addEventListener("pointerdown", event => {
+  event.preventDefault();
+
+  const rect = cropSelection.getBoundingClientRect();
+  const parentRect = cropContainer.getBoundingClientRect();
+
+  startX = event.clientX;
+  startY = event.clientY;
+
+  startLeft = rect.left - parentRect.left;
+  startTop = rect.top - parentRect.top;
+  startWidth = rect.width;
+  startHeight = rect.height;
+
+  cropAction =
+    event.clientX > rect.right - 25 &&
+    event.clientY > rect.bottom - 25
+      ? "resize"
+      : "move";
+
+  cropSelection.setPointerCapture(event.pointerId);
+});
+
+cropSelection.addEventListener("pointermove", event => {
+  if (!cropAction) return;
+
+  const dx = event.clientX - startX;
+  const dy = event.clientY - startY;
+
+  if (cropAction === "move") {
+    const maxLeft = cropContainer.clientWidth - cropSelection.offsetWidth;
+    const maxTop = cropContainer.clientHeight - cropSelection.offsetHeight;
+
+    cropSelection.style.left =
+      Math.max(0, Math.min(maxLeft, startLeft + dx)) + "px";
+
+    cropSelection.style.top =
+      Math.max(0, Math.min(maxTop, startTop + dy)) + "px";
+  } else {
+    const maxWidth = cropContainer.clientWidth - startLeft;
+    const maxHeight = cropContainer.clientHeight - startTop;
+
+    cropSelection.style.width =
+      Math.max(30, Math.min(maxWidth, startWidth + dx)) + "px";
+
+    cropSelection.style.height =
+      Math.max(30, Math.min(maxHeight, startHeight + dy)) + "px";
+  }
+});
+
+cropSelection.addEventListener("pointerup", () => {
+  cropAction = null;
+});
+
+cropSelection.addEventListener("pointercancel", () => {
+  cropAction = null;
+});
+// Apply selected crop area
+document.getElementById("cropPhoto").addEventListener("click", () => {
+  const canvasRect = canvas.getBoundingClientRect();
+  const selectionRect = cropSelection.getBoundingClientRect();
+
+  const scaleX = canvas.width / canvasRect.width;
+  const scaleY = canvas.height / canvasRect.height;
+
+  const cropX = (selectionRect.left - canvasRect.left) * scaleX;
+  const cropY = (selectionRect.top - canvasRect.top) * scaleY;
+
+  const cropWidth = selectionRect.width * scaleX;
+  const cropHeight = selectionRect.height * scaleY;
+
+  if (cropWidth < 1 || cropHeight < 1) return;
+
+  const croppedCanvas = document.createElement("canvas");
+  croppedCanvas.width = Math.round(cropWidth);
+  croppedCanvas.height = Math.round(cropHeight);
+
+  croppedCanvas.getContext("2d").drawImage(
+    canvas,
+    cropX, cropY, cropWidth, cropHeight,
+    0, 0, croppedCanvas.width, croppedCanvas.height
+  );
+
+  editorImage.onload = () => {
+    rotation = 0;
+    updatePhotoEditor();
+
+    cropSelection.style.left = "10%";
+    cropSelection.style.top = "10%";
+    cropSelection.style.width = "80%";
+    cropSelection.style.height = "80%";
+  };
+
+  editorImage.src = croppedCanvas.toDataURL("image/png");
+});
 
 document.getElementById("photoBrightness").addEventListener(
   "input", updatePhotoEditor
@@ -983,29 +1090,7 @@ document.getElementById("photoContrast").addEventListener(
   "input", updatePhotoEditor
 );
 // Crop picture to a square
-document.getElementById("cropPhoto").addEventListener("click", () => {
-  const size = Math.min(canvas.width, canvas.height);
 
-  const cropX = (canvas.width - size) / 2;
-  const cropY = (canvas.height - size) / 2;
-
-  const croppedImage = document.createElement("canvas");
-  croppedImage.width = size;
-  croppedImage.height = size;
-
-  const croppedCtx = croppedImage.getContext("2d");
-
-  croppedCtx.drawImage(
-    canvas,
-    cropX, cropY, size, size,
-    0, 0, size, size
-  );
-
-  canvas.width = size;
-  canvas.height = size;
-
-  ctx.drawImage(croppedImage, 0, 0);
-});
 // Rotate picture
 document.getElementById("rotatePhoto").addEventListener("click", () => {
   rotation = (rotation + 90) % 360;
