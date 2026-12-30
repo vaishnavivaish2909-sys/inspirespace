@@ -382,3 +382,49 @@ h1,h2,h3,p{margin-top:0}
     padding: 0 20px 45px;
   }
 }
+/* Dashboard Statistics */
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.stat-card {
+  background: #f3f0ff;
+  border: 1px solid #e4dcff;
+  border-radius: 14px;
+  padding: 18px 10px;
+  text-align: center;
+}
+
+.stat-card h3 {
+  font-size: 28px;
+  color: #7046c7;
+  margin: 0 0 6px;
+}
+
+.stat-card p {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+  color: #555;
+}
+
+@media (max-width: 480px) {
+  .dashboard-stats {
+    gap: 7px;
+  }
+
+  .stat-card {
+    padding: 14px 5px;
+  }
+
+  .stat-card h3 {
+    font-size: 23px;
+  }
+
+  .stat-card p {
+    font-size: 10px;
+  }
+}
