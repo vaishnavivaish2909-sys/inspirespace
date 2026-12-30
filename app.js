@@ -599,6 +599,17 @@ async function checkLoginStatus() {
     document.getElementById("logoutBtn").style.display = "inline-block";
 document.getElementById("profileBtn").style.display = "inline-block";
 document.getElementById("dashboardBtn").style.display = "inline-block";
+// Display member's name in Dashboard
+const { data: memberProfile } = await supabaseClient
+  .from("profiles")
+  .select("display_name")
+  .eq("id", session.user.id)
+  .single();
+
+const memberName = memberProfile?.display_name || "Member";
+
+document.getElementById("dashboardWelcome").textContent =
+  `Welcome, ${memberName}! ❤️`;
   } else {
     console.log("No member is currently logged in.");
 
