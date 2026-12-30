@@ -222,33 +222,6 @@
       <p class="form-feedback" id="formFeedback" role="status"></p>
     </form>
   </dialog>
-<!-- Profile Photo Editor -->
-<dialog class="info-dialog photo-editor-dialog" id="photoEditorDialog">
-
-  <button class="close-dialog" id="closePhotoEditor" aria-label="Close">×</button>
-
-  <div class="eyebrow">PERSONALIZE YOUR PROFILE</div>
-  <h2>Edit Profile Photo</h2>
-
-  <div class="photo-editor-preview">
-    <canvas id="photoEditorCanvas"></canvas>
-  </div>
-
-  <div class="photo-editor-controls">
-    <label for="photoBrightness">Brightness</label>
-    <input type="range" id="photoBrightness" min="50" max="150" value="100">
-
-    <label for="photoContrast">Contrast</label>
-    <input type="range" id="photoContrast" min="50" max="150" value="100">
-  </div>
-
-  <div class="photo-editor-buttons">
-    <button type="button" class="btn btn-secondary" id="rotatePhoto">Rotate</button>
-    <button type="button" class="btn btn-primary" id="saveEditedPhoto">Save Changes</button>
-  </div>
-
-</dialog>
-  
 <dialog class="info-dialog" id="loginDialog">
   <div class="dialog-heading">
     <div>
@@ -284,6 +257,7 @@
     <button type="button" id="authSwitch">Create an account</button>
   </p>
 </dialog>
+<dialog class="info-dialog" id="dashboardDialog"></dialog>
 <dialog class="info-dialog" id="profileDialog">
   <button class="close-dialog" id="closeProfile" aria-label="Close">×</button>
 
@@ -322,6 +296,34 @@
   <button class="btn btn-primary" id="saveProfileBtn">
     Save Profile
   </button>
+  <dialog class="info-dialog photo-editor-dialog" id="photoEditorDialog">
+
+  <button class="close-dialog" id="closePhotoEditor" aria-label="Close">×</button>
+
+  <div class="eyebrow">PERSONALIZE YOUR PROFILE</div>
+  <h2>Edit Profile Photo</h2>
+
+  <div class="photo-editor-preview">
+    <canvas id="photoEditorCanvas"></canvas>
+  </div>
+
+  <div class="photo-editor-controls">
+    <label for="photoBrightness">Brightness</label>
+    <input type="range" id="photoBrightness" min="50" max="150" value="100">
+
+    <label for="photoContrast">Contrast</label>
+    <input type="range" id="photoContrast" min="50" max="150" value="100">
+  </div>
+
+  <div class="photo-editor-buttons">
+    <button type="button" class="btn btn-secondary" id="rotatePhoto">Rotate</button>
+
+    <button type="button" class="btn btn-secondary" id="cropPhoto">Crop</button>
+
+    <button type="button" class="btn btn-primary" id="saveEditedPhoto">Save Changes</button>
+</div>
+
+</dialog>
 
   <p id="profileMessage"></p>
 </dialog>
