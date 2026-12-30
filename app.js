@@ -982,7 +982,30 @@ document.getElementById("photoBrightness").addEventListener(
 document.getElementById("photoContrast").addEventListener(
   "input", updatePhotoEditor
 );
+// Crop picture to a square
+document.getElementById("cropPhoto").addEventListener("click", () => {
+  const size = Math.min(canvas.width, canvas.height);
 
+  const cropX = (canvas.width - size) / 2;
+  const cropY = (canvas.height - size) / 2;
+
+  const croppedImage = document.createElement("canvas");
+  croppedImage.width = size;
+  croppedImage.height = size;
+
+  const croppedCtx = croppedImage.getContext("2d");
+
+  croppedCtx.drawImage(
+    canvas,
+    cropX, cropY, size, size,
+    0, 0, size, size
+  );
+
+  canvas.width = size;
+  canvas.height = size;
+
+  ctx.drawImage(croppedImage, 0, 0);
+});
 // Rotate picture
 document.getElementById("rotatePhoto").addEventListener("click", () => {
   rotation = (rotation + 90) % 360;
