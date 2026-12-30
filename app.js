@@ -974,6 +974,107 @@ function updatePhotoEditor() {
 
   ctx.restore();
 }
+// Profile photo erase brush
+const eraseButton = document.getElementById("erasePhoto");
+// Undo and Redo history
+let photoUndoStack = [];
+let photoRedoStack = [];
+
+function savePhotoState() {
+  photoUndoStack.push(canvas.toDataURL("image/png"));
+
+  if (photoUndoStack.length > 30) {
+    photoUndoStack.shift();
+  }
+
+  photoRedoStack = [];
+}
+
+function restorePhotoState(imageData) {
+  const image = new Image();
+
+  image.onload = () => {
+    canvas.width = image.width;
+    canvas.height = image.height;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0);
+
+    editorImage = new Image();
+    editorImage.src = imageData;
+
+    rotation = 0;
+
+    document.getElementById("photoBrightness").value = 100;
+    document.getElementById("photoContrast").value = 100;
+  };
+
+  image.src = imageData;
+}
+
+document.getElementById("undoPhoto").addEventListener("click", () => {
+  if (photoUndoStack.length === 0) return;
+
+  photoRedoStack.push(canvas.toDataURL("image/png"));
+
+  restorePhotoState(photoUndoStack.pop());
+});
+
+document.getElementById("redoPhoto").addEventListener("click", () => {
+  if (photoRedoStack.length === 0) return;
+
+  photoUndoStack.push(canvas.toDataURL("image/png"));
+
+  restorePhotoState(photoRedoStack.pop());
+});
+let eraseMode = false;
+let isErasing = false;
+
+eraseButton.addEventListener("click", () => {
+  eraseMode = !eraseMode;
+
+  canvas.classList.toggle("erase-mode", eraseMode);
+  cropContainer.classList.toggle("erase-mode", eraseMode);
+
+  eraseButton.textContent = eraseMode ? "Done Erasing" : "Erase";
+});
+
+canvas.addEventListener("pointerdown", event => {
+  if (!eraseMode) return;
+
+  savePhotoState();
+
+  isErasing = true;
+  eraseOnPhoto(event);
+});
+
+canvas.addEventListener("pointermove", event => {
+  if (!eraseMode || !isErasing) return;
+
+  eraseOnPhoto(event);
+});
+
+canvas.addEventListener("pointerup", () => {
+  isErasing = false;
+});
+
+canvas.addEventListener("pointercancel", () => {
+  isErasing = false;
+});
+
+function eraseOnPhoto(event) {
+  const rect = canvas.getBoundingClientRect();
+
+  const x = (event.clientX - rect.left) * canvas.width / rect.width;
+  const y = (event.clientY - rect.top) * canvas.height / rect.height;
+
+  ctx.save();
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(12, canvas.width * 0.025), 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
 // Move and resize the crop selection
 const cropSelection = document.getElementById("cropSelection");
 const cropContainer = document.getElementById("cropContainer");
@@ -1045,6 +1146,7 @@ cropSelection.addEventListener("pointercancel", () => {
 });
 // Apply selected crop area
 document.getElementById("cropPhoto").addEventListener("click", () => {
+    savePhotoState();
   const canvasRect = canvas.getBoundingClientRect();
   const selectionRect = cropSelection.getBoundingClientRect();
 
@@ -1093,6 +1195,8 @@ document.getElementById("photoContrast").addEventListener(
 
 // Rotate picture
 document.getElementById("rotatePhoto").addEventListener("click", () => {
+  savePhotoState();
+
   rotation = (rotation + 90) % 360;
   updatePhotoEditor();
 });
