@@ -168,6 +168,15 @@ myLikedStoriesGrid.innerHTML = myLikedStories.map(post => `
     </div>
   </article>
 `).join("");
+// Update Dashboard statistics
+document.getElementById("myStoryCount").textContent =
+  posts.filter(post => post.canDelete).length;
+
+document.getElementById("myBookmarkCount").textContent =
+  posts.filter(post => post.bookmarkedByMe).length;
+
+document.getElementById("myLikeCount").textContent =
+  posts.filter(post => post.likedByMe).length;
     // Display saved stories in My Bookmarks
 const bookmarksGrid = document.getElementById("bookmarksGrid");
 
