@@ -577,3 +577,17 @@ h1,h2,h3,p{margin-top:0}
   border-radius: 4px;
   cursor: nwse-resize;
 }
+/* Profile photo erase tool */
+#erasePhoto {
+  background: #fff;
+  color: #7046c7;
+  border: 1px solid #7046c7;
+}
+
+#photoEditorCanvas.erase-mode {
+  cursor: crosshair;
+}
+
+.crop-container.erase-mode #cropSelection {
+  pointer-events: none;
+}
