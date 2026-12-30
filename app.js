@@ -812,19 +812,32 @@ document.getElementById("dashboardProfile").addEventListener("click", () => {
 document.getElementById("dashboardBookmarks").addEventListener("click", () => {
   document.getElementById("dashboardDialog").close();
 
-  document.getElementById("myBookmarks").scrollIntoView({
-    behavior: "smooth"
-  });
+  setTimeout(() => {
+    document.getElementById("myBookmarks").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }, 200);
 });
+
 document.getElementById("dashboardStories").addEventListener("click", () => {
   document.getElementById("dashboardDialog").close();
-  document.getElementById("myStories").scrollIntoView({
-    behavior: "smooth"
-  });
+
+  setTimeout(() => {
+    document.getElementById("myStories").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }, 200);
 });
+
 document.getElementById("dashboardLikes").addEventListener("click", () => {
   document.getElementById("dashboardDialog").close();
-  document.getElementById("myLikedStories").scrollIntoView({
-    behavior: "smooth"
-  });
+
+  setTimeout(() => {
+    document.getElementById("myLikedStories").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }, 200);
 });
