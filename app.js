@@ -905,3 +905,7 @@ document.getElementById("profileAvatar").addEventListener("change", event => {
       URL.createObjectURL(file);
   }
 });
+function openProfileImage() {
+  const imageUrl = document.getElementById("profileAvatarPreview").src;
+  window.open(imageUrl, "_blank");
+}
