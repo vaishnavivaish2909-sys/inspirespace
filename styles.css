@@ -535,3 +535,45 @@ h1,h2,h3,p{margin-top:0}
   gap: 12px;
   flex-wrap: wrap;
 }
+.crop-container {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  overflow: hidden;
+}
+
+#photoEditorCanvas {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+}
+
+#cropSelection {
+  position: absolute;
+  z-index: 10;
+  left: 10%;
+  top: 10%;
+  width: 80%;
+  height: 80%;
+  border: 3px dashed #7046c7;
+  box-sizing: border-box;
+  cursor: move;
+  touch-action: none;
+  pointer-events: auto;
+  background: rgba(112, 70, 199, 0.12);
+}
+
+#cropSelection::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 22px;
+  height: 22px;
+  background: #7046c7;
+  border: 2px solid white;
+  border-radius: 4px;
+  cursor: nwse-resize;
+}
