@@ -173,34 +173,54 @@ h1,h2,h3,p{margin-top:0}
   margin: 15px 0 20px;
   display: block;
 }
-/* Like button */
+/* YouTube-inspired Like and Dislike buttons */
 .like-section {
-  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
 }
 
-.like-btn {
-  background: #fff0f2;
+.like-btn,
+.dislike-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  color: #606060;
   border: none;
   border-radius: 20px;
-  padding: 8px 15px;
+  padding: 8px 12px;
   cursor: pointer;
-  font-size: 15px;
-  transition: 0.2s;
+  font-size: 14px;
+  transition: 0.2s ease;
 }
 
-.like-btn:hover {
-  background: #ffdce3;
-  transform: scale(1.05);
+.like-btn svg,
+.dislike-btn svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.8;
+}
+
+.like-btn:hover,
+.dislike-btn:hover {
+  background: #f0f0f0;
 }
 
 .like-btn.liked {
-  background: #ffcbd5;
+  color: #7046c7;
 }
-.liked-by {
-  margin: 8px 0 0;
-  font-size: 13px;
-  color: #777;
-  line-height: 1.5;
+
+.dislike-btn.disliked {
+  color: #7046c7;
+}
+
+.like-btn:disabled,
+.dislike-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }
 #authForm {
   display: flex !important;

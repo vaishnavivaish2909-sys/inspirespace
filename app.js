@@ -115,15 +115,15 @@ function renderPosts() {
           <span class="author"><span class="author-avatar">${escapeHTML(post.author.charAt(0).toUpperCase())}</span>${escapeHTML(post.author)}</span>
           <span>${escapeHTML(post.read || "New post")}</span>
         </div>
-      <div class="like-section">
-  <button class="like-btn" data-like-id="${post.id}">
-    ❤️ <span class="like-count">0</span>
-  </button>
+      <button class="like-btn" data-like-id="${post.id}" aria-label="Like">
+  <i data-lucide="thumbs-up"></i>
+  <span class="like-count">0</span>
+</button>
 
-  ${post.likedBy && post.likedBy.length
-    ? `<p class="liked-by">Liked by ${post.likedBy.slice(0, 3).map(escapeHTML).join(", ")}${post.likedBy.length > 3 ? ` and ${post.likedBy.length - 3} others` : ""}</p>`
-    : ""}
-</div>  
+<button class="dislike-btn" data-dislike-id="${post.id}" aria-label="Dislike">
+  <i data-lucide="thumbs-down"></i>
+  <span class="dislike-count">0</span>
+</button>
       </div>
     </article>`).join("");
 grid.querySelectorAll(".like-btn").forEach(button => {
@@ -136,6 +136,15 @@ grid.querySelectorAll(".like-btn").forEach(button => {
   button.classList.toggle("liked", post.likedByMe || false);
 });
 
+grid.querySelectorAll(".dislike-btn").forEach(button => {
+  const postId = button.dataset.dislikeId;
+  const post = posts.find(item => String(item.id) === postId);
+
+  if (!post) return;
+
+  button.querySelector(".dislike-count").textContent = post.dislikeCount || 0;
+  button.classList.toggle("disliked", post.dislikedByMe || false);
+});
 
     emptyState.classList.toggle("hidden", filtered.length !== 0);
     // Display my own stories
@@ -519,7 +528,7 @@ async function loadPosts() {
   // Get shared likes from Supabase
   const { data: likesData, error: likesError } = await supabaseClient
     .from("likes")
-    .select("post_id, user_id");
+.select("post_id, user_id, reaction");
 
   if (likesError) {
     console.error("Error loading likes:", likesError.message);
@@ -570,9 +579,12 @@ if (user) {
 }
   posts = data.map(post => {
     const postLikes = likesData.filter(
-      like => like.post_id === post.id
-    );
+  like => like.post_id === post.id && like.reaction === "like"
+);
 
+const postDislikes = likesData.filter(
+  like => like.post_id === post.id && like.reaction === "dislike"
+);
     return {
       id: post.id,
 author_id: post.author_id,
@@ -585,8 +597,12 @@ title: post.title,
       image: post.image_url,
       read: "Community story",
       likeCount: postLikes.length,
+      dislikeCount: postDislikes.length,
 likedByMe: user
   ? postLikes.some(like => like.user_id === user.id)
+  : false,
+  dislikedByMe: user
+  ? postDislikes.some(dislike => dislike.user_id === user.id)
   : false,
   bookmarkedByMe: user
   ? bookmarksData.some(bookmark => bookmark.post_id === post.id)
@@ -698,46 +714,65 @@ document.getElementById("closeStoryDialog").addEventListener("click", () => {
   readStoryDialog.close();
 });
 // Shared Supabase Like feature
+// Shared Like and Dislike feature
 grid.addEventListener("click", async event => {
-  const button = event.target.closest(".like-btn");
-  if (!button) return;
+  const likeButton = event.target.closest(".like-btn");
+  const dislikeButton = event.target.closest(".dislike-btn");
 
-  const postId = button.dataset.likeId;
+  if (!likeButton && !dislikeButton) return;
+
+  const button = likeButton || dislikeButton;
+  const postId = likeButton
+    ? likeButton.dataset.likeId
+    : dislikeButton.dataset.dislikeId;
+
+  const reaction = likeButton ? "like" : "dislike";
 
   const { data: { user } } = await supabaseClient.auth.getUser();
 
   if (!user) {
-    alert("Please log in to like a story.");
+    alert("Please log in to react to an article.");
     loginDialog.showModal();
     return;
   }
 
+  const post = posts.find(item => String(item.id) === postId);
+  if (!post) return;
+
   button.disabled = true;
 
-  if (button.classList.contains("liked")) {
-    const { error } = await supabaseClient
-      .from("likes")
-      .delete()
-      .eq("post_id", postId)
-      .eq("user_id", user.id);
+  const alreadySelected = reaction === "like"
+    ? post.likedByMe
+    : post.dislikedByMe;
 
-    if (error) {
-      alert("Could not remove like: " + error.message);
-    }
-  } else {
-    const { error } = await supabaseClient
+  // Remove the member's existing reaction
+  const { error: deleteError } = await supabaseClient
+    .from("likes")
+    .delete()
+    .eq("post_id", postId)
+    .eq("user_id", user.id);
+
+  if (deleteError) {
+    alert("Could not update reaction: " + deleteError.message);
+    button.disabled = false;
+    return;
+  }
+
+  // Add the new reaction unless the same button was already selected
+  if (!alreadySelected) {
+    const { error: insertError } = await supabaseClient
       .from("likes")
       .insert({
         post_id: postId,
-        user_id: user.id
+        user_id: user.id,
+        reaction: reaction
       });
 
-    if (error) {
-      alert("Could not like story: " + error.message);
+    if (insertError) {
+      alert("Could not save reaction: " + insertError.message);
     }
   }
 
-  button.disabled = false;
   await loadPosts();
 });
 // Save or remove a story bookmark
