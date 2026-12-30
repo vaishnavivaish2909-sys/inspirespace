@@ -485,3 +485,53 @@ h1,h2,h3,p{margin-top:0}
   color: #c0392b;
   border: 1px solid #e5b8b3;
 }
+/* Professional Photo Editor */
+.photo-editor-dialog {
+  width: min(92%, 480px);
+  max-height: 90vh;
+  overflow-y: auto;
+  border: none;
+  border-radius: 20px;
+  padding: 28px;
+}
+
+.photo-editor-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 20px 0;
+  background: #f4f0fb;
+  border-radius: 16px;
+  padding: 15px;
+}
+
+#photoEditorCanvas {
+  width: 220px;
+  height: 220px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.photo-editor-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.photo-editor-controls label {
+  font-weight: 600;
+  color: #7046c7;
+}
+
+.photo-editor-controls input {
+  width: 100%;
+}
+
+.photo-editor-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
