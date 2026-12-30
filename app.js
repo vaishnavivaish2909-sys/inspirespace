@@ -906,10 +906,118 @@ const editPhotoButton = document.getElementById("editProfilePhoto");
 const avatarInput = document.getElementById("profileAvatar");
 const deletePhotoButton = document.getElementById("deleteProfilePhoto");
 
+const editorDialog = document.getElementById("photoEditorDialog");
+const canvas = document.getElementById("photoEditorCanvas");
+const ctx = canvas.getContext("2d");
+
+let editorImage = new Image();
+let rotation = 0;
+
 editPhotoButton.addEventListener("click", () => {
   avatarInput.click();
 });
 
+// Open editor after selecting a picture
+avatarInput.addEventListener("change", () => {
+  const file = avatarInput.files[0];
+
+  if (!file) return;
+
+  const imageUrl = URL.createObjectURL(file);
+
+  editorImage.onload = () => {
+    rotation = 0;
+    canvas.width = editorImage.naturalWidth;
+    canvas.height = editorImage.naturalHeight;
+
+    document.getElementById("photoBrightness").value = 100;
+    document.getElementById("photoContrast").value = 100;
+
+    updatePhotoEditor();
+    editorDialog.showModal();
+
+    URL.revokeObjectURL(imageUrl);
+  };
+
+  editorImage.src = imageUrl;
+});
+
+// Apply photo adjustments
+function updatePhotoEditor() {
+  if (!editorImage.complete || !editorImage.naturalWidth) return;
+
+  const brightness = document.getElementById("photoBrightness").value;
+  const contrast = document.getElementById("photoContrast").value;
+
+  const sideways = rotation % 180 !== 0;
+
+  canvas.width = sideways
+    ? editorImage.naturalHeight
+    : editorImage.naturalWidth;
+
+  canvas.height = sideways
+    ? editorImage.naturalWidth
+    : editorImage.naturalHeight;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(rotation * Math.PI / 180);
+  ctx.filter = `brightness(${brightness}%) contrast(${contrast}%)`;
+
+  ctx.drawImage(
+    editorImage,
+    -editorImage.naturalWidth / 2,
+    -editorImage.naturalHeight / 2
+  );
+
+  ctx.restore();
+}
+
+document.getElementById("photoBrightness").addEventListener(
+  "input", updatePhotoEditor
+);
+
+document.getElementById("photoContrast").addEventListener(
+  "input", updatePhotoEditor
+);
+
+// Rotate picture
+document.getElementById("rotatePhoto").addEventListener("click", () => {
+  rotation = (rotation + 90) % 360;
+  updatePhotoEditor();
+});
+
+// Save edited picture for profile upload
+document.getElementById("saveEditedPhoto").addEventListener("click", () => {
+  canvas.toBlob(blob => {
+    if (!blob) return;
+
+    const editedFile = new File(
+      [blob],
+      "profile-picture.png",
+      { type: "image/png" }
+    );
+
+    const transfer = new DataTransfer();
+    transfer.items.add(editedFile);
+    avatarInput.files = transfer.files;
+
+    document.getElementById("profileAvatarPreview").src =
+      URL.createObjectURL(blob);
+
+    editorDialog.close();
+    alert("Photo edited! Now click Save Profile to upload it.");
+  }, "image/png");
+});
+
+// Close editor
+document.getElementById("closePhotoEditor").addEventListener("click", () => {
+  editorDialog.close();
+});
+
+// Delete picture
 deletePhotoButton.addEventListener("click", () => {
   document.getElementById("profileAvatarPreview").src =
     "https://via.placeholder.com/120";
