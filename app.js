@@ -363,7 +363,7 @@ authForm.addEventListener("submit", async (event) => {
     email,
     password,
 options: {
-  emailRedirectTo: "https://vaishnavivaish2909-sys.github.io/inspirespace/",
+ emailRedirectTo: "https://inspirespace.pages.dev/", 
   data: {
     display_name: fullName
   }
