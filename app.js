@@ -116,12 +116,24 @@ function renderPosts() {
           <span>${escapeHTML(post.read || "New post")}</span>
         </div>
       <button class="like-btn" data-like-id="${post.id}" aria-label="Like">
-  <i data-lucide="thumbs-up"></i>
-  <span class="like-count">0</span>
+<svg viewBox="0 0 24 24" width="21" height="21"
+     fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round"
+     stroke-linejoin="round">
+  <path d="M7 10v12"/>
+  <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 3a3 3 0 0 1 3 2.88Z"/>
+</svg>
+      <span class="like-count">0</span>
 </button>
 
 <button class="dislike-btn" data-dislike-id="${post.id}" aria-label="Dislike">
-  <i data-lucide="thumbs-down"></i>
+  <svg viewBox="0 0 24 24" width="21" height="21"
+     fill="none" stroke="currentColor"
+     stroke-width="1.8" stroke-linecap="round"
+     stroke-linejoin="round">
+  <path d="M7 14V2"/>
+  <path d="M15 18.12 14 14h5.83a2 2 0 0 0 1.92-2.56l-2.33-8A2 2 0 0 0 17.5 2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2.76a2 2 0 0 1 1.79 1.11L12 21a3 3 0 0 0 3-2.88Z"/>
+</svg>
   <span class="dislike-count">0</span>
 </button>
       </div>
