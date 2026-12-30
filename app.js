@@ -238,7 +238,7 @@ document.getElementById("profileBtn").addEventListener("click", async () => {
 
   const { data, error } = await supabaseClient
     .from("profiles")
-    .select("display_name, bio")
+    .select("display_name, bio, avatar_url")
     .eq("id", session.user.id)
     .single();
 
@@ -249,7 +249,12 @@ document.getElementById("profileBtn").addEventListener("click", async () => {
 
   document.getElementById("profileName").value = data.display_name || "";
   document.getElementById("profileBio").value = data.bio || "";
+// Display saved profile picture
+document.getElementById("profileAvatarPreview").src =
+  data.avatar_url || "https://via.placeholder.com/120";
 
+// Clear previous file selection
+document.getElementById("profileAvatar").value = "";
   profileDialog.showModal();
 });
 
@@ -263,6 +268,7 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
 
   const displayName = document.getElementById("profileName").value.trim();
   const bio = document.getElementById("profileBio").value.trim();
+  const imageFile = document.getElementById("profileAvatar").files[0];
   const message = document.getElementById("profileMessage");
 
   if (!displayName) {
@@ -270,12 +276,41 @@ document.getElementById("saveProfileBtn").addEventListener("click", async () => 
     return;
   }
 
+  let avatarUrl;
+
+  if (imageFile) {
+    const filePath = `${session.user.id}/${Date.now()}-${imageFile.name}`;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from("profile-avatars")
+      .upload(filePath, imageFile);
+
+    if (uploadError) {
+      message.textContent = "Image upload failed: " + uploadError.message;
+      return;
+    }
+
+    const { data: imageData } = supabaseClient
+      .storage
+      .from("profile-avatars")
+      .getPublicUrl(filePath);
+
+    avatarUrl = imageData.publicUrl;
+  }
+
+  const profileUpdate = {
+    display_name: displayName,
+    bio: bio
+  };
+
+  if (avatarUrl) {
+    profileUpdate.avatar_url = avatarUrl;
+  }
+
   const { error } = await supabaseClient
     .from("profiles")
-    .update({
-      display_name: displayName,
-      bio: bio
-    })
+    .update(profileUpdate)
     .eq("id", session.user.id);
 
   if (error) {
