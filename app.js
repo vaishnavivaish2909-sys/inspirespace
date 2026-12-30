@@ -896,6 +896,16 @@ document.getElementById("dashboardLikes").addEventListener("click", () => {
     });
   }, 200);
 });
+
+function openProfileImage() {
+  const imageUrl = document.getElementById("profileAvatarPreview").src;
+  window.open(imageUrl, "_blank");
+}
+// Open file picker when Edit Photo is clicked
+document.getElementById("editProfilePhoto").addEventListener("click", () => {
+  document.getElementById("profileAvatar").click();
+});
+
 // Preview selected profile picture
 document.getElementById("profileAvatar").addEventListener("change", event => {
   const file = event.target.files[0];
@@ -905,7 +915,11 @@ document.getElementById("profileAvatar").addEventListener("change", event => {
       URL.createObjectURL(file);
   }
 });
-function openProfileImage() {
-  const imageUrl = document.getElementById("profileAvatarPreview").src;
-  window.open(imageUrl, "_blank");
-}
+
+// Delete profile picture
+document.getElementById("deleteProfilePhoto").addEventListener("click", () => {
+  document.getElementById("profileAvatarPreview").src =
+    "https://via.placeholder.com/120";
+
+  document.getElementById("profileAvatar").value = "";
+});
