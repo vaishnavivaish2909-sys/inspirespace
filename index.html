@@ -31,6 +31,7 @@
     <div class="header-actions">
       <button class="btn btn-quiet" id="loginBtn">Log in</button>
       <button class="btn btn-quiet" id="profileBtn" style="display: none;">My Profile</button>
+      <button class="btn btn-quiet" id="dashboardBtn" style="display: none;">My Dashboard</button>
       <span id="memberEmail"></span>
       <button class="btn btn-quiet" id="logoutBtn" style="display: none;">
   Log out
@@ -117,6 +118,26 @@
     </section>
 
 <section class="articles-section" id="myBookmarks">
+<section class="articles-section" id="myStories">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">YOUR CONTRIBUTIONS</div>
+      <h2>My Stories ✍️</h2>
+      <p>Stories you have shared with InspireSpace.</p>
+    </div>
+  </div>
+  <div class="article-grid" id="myStoriesGrid"></div>
+</section> 
+ <section class="articles-section" id="myLikedStories">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">YOUR FAVOURITES</div>
+      <h2>Liked Stories ❤️</h2>
+      <p>Stories you have liked from the community.</p>
+    </div>
+  </div>
+  <div class="article-grid" id="myLikedStoriesGrid"></div>
+</section>
   <div class="section-heading">
     <div>
       <div class="eyebrow">YOUR COLLECTION</div>
@@ -244,6 +265,22 @@
   </button>
 
   <p id="profileMessage"></p>
+</dialog>
+<dialog class="info-dialog" id="dashboardDialog">
+  <button class="close-dialog" id="closeDashboard" aria-label="Close">×</button>
+
+  <div class="eyebrow">YOUR INSPIRESPACE ACTIVITY</div>
+  <h2>My Dashboard</h2>
+
+  <div class="dashboard-content">
+    <h3>Welcome to your Dashboard!</h3>
+    <p>Manage your InspireSpace activity in one place.</p>
+
+    <button class="btn btn-primary" id="dashboardProfile">My Profile</button>
+    <button class="btn btn-primary" id="dashboardBookmarks">My Bookmarks</button>
+    <button class="btn btn-primary" id="dashboardStories">My Stories</button>
+    <button class="btn btn-primary" id="dashboardLikes">Liked Stories</button>
+  </div>
 </dialog>
 <dialog class="info-dialog" id="readStoryDialog">
   <button class="close-dialog" id="closeStoryDialog" aria-label="Close">×</button>
