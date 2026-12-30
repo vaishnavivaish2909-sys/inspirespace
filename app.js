@@ -259,8 +259,8 @@ authSwitch.addEventListener("click", () => {
   isRegistering = !isRegistering;
 
   authHeading.textContent = isRegistering ? "Create Account" : "Member Login";
-  document.getElementById("authName").hidden = !isRegistering;
-document.getElementById("authNameLabel").hidden = !isRegistering;
+  document.getElementById("authName").style.display = isRegistering ? "block" : "none";
+document.getElementById("authNameLabel").style.display = isRegistering ? "block" : "none";
 document.getElementById("authName").required = isRegistering;
   authSubmit.textContent = isRegistering ? "Register" : "Log In";
   authSwitch.textContent = isRegistering ? "Log in instead" : "Create an account";
