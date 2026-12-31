@@ -772,3 +772,18 @@ h1,h2,h3,p{margin-top:0}
   gap: 10px;
   flex-wrap: wrap;
 }
+.download-pdf-btn {
+  padding: 7px 14px;
+  font-size: 13px;
+  border-radius: 20px;
+  border: none;
+  background: #f3f0ff;
+  color: #6b5bb5;
+  cursor: pointer;
+  margin-top: 8px;
+  width: auto;
+}
+
+.download-pdf-btn:hover {
+  background: #e6e0ff;
+}
