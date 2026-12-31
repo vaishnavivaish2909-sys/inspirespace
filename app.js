@@ -192,7 +192,7 @@ grid.querySelectorAll(".dislike-btn").forEach(button => {
 });
 
     emptyState.classList.toggle("hidden", filtered.length !== 0);
-    // Display my own stories
+    // Display my own Articles
 const myStoriesGrid = document.getElementById("myStoriesGrid");
 
 const myStories = posts.filter(post => post.canDelete);
@@ -207,7 +207,7 @@ myStoriesGrid.innerHTML = myStories.map(post => `
     </div>
   </article>
 `).join("");
-// Display my liked stories
+// Display my liked Articles
 const myLikedStoriesGrid = document.getElementById("myLikedStoriesGrid");
 
 const myLikedStories = posts.filter(post => post.likedByMe);
@@ -231,7 +231,7 @@ document.getElementById("myBookmarkCount").textContent =
 
 document.getElementById("myLikeCount").textContent =
   posts.filter(post => post.likedByMe).length;
-    // Display saved stories in My Bookmarks
+    // Display saved Articles in My Bookmarks
 const bookmarksGrid = document.getElementById("bookmarksGrid");
 
 const savedPosts = posts.filter(post => post.bookmarkedByMe);
@@ -622,7 +622,7 @@ if (user) {
   }
 
   bookmarksData = data || [];
-  // Get this member's liked stories
+  // Get this member's liked Articles
 var likedStoriesData = [];
 
 if (user) {
@@ -632,7 +632,7 @@ if (user) {
     .eq("user_id", user.id);
 
   if (likedStoriesError) {
-    console.error("Error loading liked stories:", likedStoriesError.message);
+    console.error("Error loading liked Articles:", likedStoriesError.message);
     return;
   }
 
