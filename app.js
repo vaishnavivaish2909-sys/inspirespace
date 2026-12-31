@@ -48,7 +48,7 @@ let posts = [];
 let activeCategory = "All";
 
 const grid = document.getElementById("articleGrid");
-const searchInput = document.getElementById("storySearch");
+const searchInput = document.getElementById("articleSearch");
 const emptyState = document.getElementById("emptyState");
 const postDialog = document.getElementById("postDialog");
 const loginDialog = document.getElementById("loginDialog");
@@ -65,7 +65,7 @@ function escapeHTML(value) {
   })[char]);
 }
 
-function formatStoryContent(markdown) {
+function formatArticleContent(markdown) {
   const safe = escapeHTML(markdown || "");
 
   return safe
@@ -104,7 +104,7 @@ function renderPosts() {
       <div class="article-body">
         <h3>${escapeHTML(post.title)}</h3>
         <p>${escapeHTML(post.excerpt)}</p>
-        ${post.canDelete ? `<button class="delete-story-btn" data-delete-id="${post.id}">Delete story</button>` : ""}
+        ${post.canDelete ? `<button class="delete-article-btn" data-delete-id="${post.id}">Delete Article</button>` : ""}
         <div class="bookmark-row">
   <button class="bookmark-btn" data-bookmark-id="${post.id}">
     ${post.bookmarkedByMe ? "🔖 Saved" : "🔖 Bookmark"}
@@ -193,11 +193,11 @@ grid.querySelectorAll(".dislike-btn").forEach(button => {
 
     emptyState.classList.toggle("hidden", filtered.length !== 0);
     // Display my own Articles
-const myStoriesGrid = document.getElementById("myStoriesGrid");
+const myArticlesGrid = document.getElementById("myArticlesGrid");
 
-const myStories = posts.filter(post => post.canDelete);
+const myArticles = posts.filter(post => post.canDelete);
 
-myStoriesGrid.innerHTML = myStories.map(post => `
+myArticlesGrid.innerHTML = myArticles.map(post => `
   <article class="article-card">
     <div class="article-body">
       <span class="category-label">${escapeHTML(post.category)}</span>
@@ -208,11 +208,11 @@ myStoriesGrid.innerHTML = myStories.map(post => `
   </article>
 `).join("");
 // Display my liked Articles
-const myLikedStoriesGrid = document.getElementById("myLikedStoriesGrid");
+const myLikedArticlesGrid = document.getElementById("myLikedArticlesGrid");
 
-const myLikedStories = posts.filter(post => post.likedByMe);
+const myLikedArticles = posts.filter(post => post.likedByMe);
 
-myLikedStoriesGrid.innerHTML = myLikedStories.map(post => `
+myLikedArticlesGrid.innerHTML = myLikedArticles.map(post => `
   <article class="article-card">
     <div class="article-body">
       <span class="category-label">${escapeHTML(post.category)}</span>
@@ -223,7 +223,7 @@ myLikedStoriesGrid.innerHTML = myLikedStories.map(post => `
   </article>
 `).join("");
 // Update Dashboard statistics
-document.getElementById("myStoryCount").textContent =
+document.getElementById("myArticleCount").textContent =
   posts.filter(post => post.canDelete).length;
 
 document.getElementById("myBookmarkCount").textContent =
@@ -456,14 +456,14 @@ postForm.addEventListener("submit", async event => {
     await supabaseClient.auth.getSession();
 
   if (!session) {
-    alert("Please log in before submitting your story.");
+    alert("Please log in before submitting your article.");
     return;
   }
 
   let imageUrl = "https://images.unsplash.com/photo-1455390582262-044c352b9a9f?auto=format&fit=crop&w=900&q=80";
 
   // Upload selected image to Supabase Storage
-  const imageFile = data.get("storyImage");
+  const imageFile = data.get("articleImage");
 
   if (imageFile && imageFile.size > 0) {
     const fileExtension = imageFile.name.split(".").pop();
@@ -471,7 +471,7 @@ postForm.addEventListener("submit", async event => {
 
     const { error: uploadError } = await supabaseClient
       .storage
-      .from("story-images")
+      .from("article-images")
       .upload(filePath, imageFile);
 
     if (uploadError) {
@@ -481,7 +481,7 @@ postForm.addEventListener("submit", async event => {
 
     const { data: imageData } = supabaseClient
       .storage
-      .from("story-images")
+      .from("article-images")
       .getPublicUrl(filePath);
 
     imageUrl = imageData.publicUrl;
@@ -511,7 +511,7 @@ postForm.addEventListener("submit", async event => {
 
   if (error) {
     console.error("Post saving error:", error.message);
-    alert("Could not save your story: " + error.message);
+    alert("Could not save your article: " + error.message);
     return;
   }
 
@@ -531,7 +531,7 @@ postForm.addEventListener("submit", async event => {
   searchInput.value = "";
   renderPosts();
 
-  showToast("Your story was submitted successfully!");
+  showToast("Your article was submitted successfully!");
 });
 
 document.querySelectorAll(".filter-chip").forEach(chip => {
@@ -579,9 +579,9 @@ async function loadPosts() {
     console.error("Error loading likes:", likesError.message);
     return;
   }
-  // Get names of members who liked each story
+  // Get names of members who liked each article
 const { data: likeNames, error: namesError } = await supabaseClient
-  .from("story_like_names")
+  .from("article_like_names")
   .select("post_id, display_name");
 
 if (namesError) {
@@ -623,20 +623,20 @@ if (user) {
 
   bookmarksData = data || [];
   // Get this member's liked Articles
-var likedStoriesData = [];
+var likedArticlesData = [];
 
 if (user) {
-  const { data, error: likedStoriesError } = await supabaseClient
+  const { data, error: likedArticlesError } = await supabaseClient
     .from("likes")
     .select("post_id")
     .eq("user_id", user.id);
 
-  if (likedStoriesError) {
-    console.error("Error loading liked Articles:", likedStoriesError.message);
+  if (likedArticlesError) {
+    console.error("Error loading liked Articles:", likedArticlesError.message);
     return;
   }
 
-  likedStoriesData = data || [];
+  likedArticlesData = data || [];
 }
 }
   posts = data.map(post => {
@@ -657,7 +657,7 @@ title: post.title,
       content: post.content || "",
       author: post.display_name || "InspireSpace Member",
       image: post.image_url,
-      read: "Community story",
+      read: "Community Article",
       likeCount: postLikes.length,
       dislikeCount: postDislikes.length,
 likedByMe: user
@@ -670,7 +670,7 @@ likedByMe: user
   ? bookmarksData.some(bookmark => bookmark.post_id === post.id)
   : false,
   likedByMe: user
-  ? likedStoriesData.some(like => like.post_id === post.id)
+  ? likedArticlesData.some(like => like.post_id === post.id)
   : false,
 likedBy: likeNames
   .filter(like => like.post_id === post.id)
@@ -765,11 +765,11 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
   alert("You have logged out successfully!");
 });
 
-const readStoryDialog = document.getElementById("readStoryDialog");
+const readArticleDialog = document.getElementById("readArticleDialog");
 
 grid.addEventListener("click", event => {
   if (event.target.closest(
-    ".delete-story-btn, .comments-section, .like-btn, .dislike-btn, .bookmark-btn"
+    ".delete-article-btn, .comments-section, .like-btn, .dislike-btn, .bookmark-btn"
   )) return;
 
   const card = event.target.closest(".article-card");
@@ -777,18 +777,18 @@ grid.addEventListener("click", event => {
 
   const post = posts.find(item => String(item.id) === card.dataset.postId);
   if (!post) return;
-const storyImage = document.getElementById("readStoryImage");
-storyImage.src = post.image || "https://images.unsplash.com/photo-1455390582262-044c352b9a9f?auto=format&fit=crop&w=900&q=80";
-storyImage.alt = post.title;
-  document.getElementById("readStoryTitle").textContent = post.title;
-  document.getElementById("readStoryAuthor").textContent = "By " + post.author;
-  document.getElementById("readStoryCategory").textContent = post.category;
-  document.getElementById("readStoryContent").innerHTML = formatStoryContent(post.content || post.excerpt);
-  readStoryDialog.showModal();
+const Image = document.getElementById("readarticleImage");
+articleImage.src = post.image || "https://images.unsplash.com/photo-1455390582262-044c352b9a9f?auto=format&fit=crop&w=900&q=80";
+articleImage.alt = post.title;
+  document.getElementById("readarticleTitle").textContent = post.title;
+  document.getElementById("readarticleAuthor").textContent = "By " + post.author;
+  document.getElementById("readarticleCategory").textContent = post.category;
+  document.getElementById("readarticleContent").innerHTML = formatarticleContent(post.content || post.excerpt);
+  readArticleDialog.showModal();
 });
 
-document.getElementById("closeStoryDialog").addEventListener("click", () => {
-  readStoryDialog.close();
+document.getElementById("closeArticleDialog").addEventListener("click", () => {
+  readArticleDialog.close();
 });
 // Shared Supabase Like feature
 // Shared Like and Dislike feature
@@ -852,7 +852,7 @@ grid.addEventListener("click", async event => {
 
   await loadPosts();
 });
-// Save or remove a story bookmark
+// Save or remove a article bookmark
 grid.addEventListener("click", async event => {
   const button = event.target.closest(".bookmark-btn");
   if (!button) return;
@@ -862,7 +862,7 @@ grid.addEventListener("click", async event => {
   const { data: { user } } = await supabaseClient.auth.getUser();
 
   if (!user) {
-    alert("Please log in to bookmark a story.");
+    alert("Please log in to bookmark a article.");
     loginDialog.showModal();
     return;
   }
@@ -896,14 +896,14 @@ grid.addEventListener("click", async event => {
 
   await loadPosts();
 });
-// Delete your own story and uploaded image
+// Delete your own article and uploaded image
 grid.addEventListener("click", async event => {
-  const button = event.target.closest(".delete-story-btn");
+  const button = event.target.closest(".delete-article-btn");
   if (!button) return;
 
   const postId = button.dataset.deleteId;
 
-  if (!confirm("Are you sure you want to delete this story?")) {
+  if (!confirm("Are you sure you want to delete this article?")) {
     return;
   }
 
@@ -917,34 +917,34 @@ grid.addEventListener("click", async event => {
     return;
   }
 
-  // Get the story image URL
-  const { data: story, error: fetchError } = await supabaseClient
+  // Get the article image URL
+  const { data: article, error: fetchError } = await supabaseClient
     .from("posts")
     .select("image_url")
     .eq("id", postId)
     .single();
 
   if (fetchError) {
-    alert("Could not find story: " + fetchError.message);
+    alert("Could not find article: " + fetchError.message);
     button.disabled = false;
     return;
   }
 
-  // Delete the story
+  // Delete the Article
   const { error } = await supabaseClient
     .from("posts")
     .delete()
     .eq("id", postId);
 
   if (error) {
-    alert("Could not delete story: " + error.message);
+    alert("Could not delete article: " + error.message);
     button.disabled = false;
     return;
   }
 
   // Delete its uploaded image from Storage
-  const imageUrl = story.image_url || "";
-  const marker = "/storage/v1/object/public/story-images/";
+  const imageUrl = article.image_url || "";
+  const marker = "/storage/v1/object/public/article-images/";
   const imagePath = imageUrl.includes(marker)
     ? decodeURIComponent(imageUrl.split(marker)[1].split("?")[0])
     : null;
@@ -952,7 +952,7 @@ grid.addEventListener("click", async event => {
   if (imagePath && imagePath.split("/")[0] === user.id) {
     const { error: imageError } = await supabaseClient
       .storage
-      .from("story-images")
+      .from("article-images")
       .remove([imagePath]);
 
     if (imageError) {
@@ -961,7 +961,7 @@ grid.addEventListener("click", async event => {
   }
 
   await loadPosts();
-  showToast("Your story was deleted successfully!");
+  showToast("Your article was deleted successfully!");
 });
 // Open Dashboard
 document.getElementById("dashboardBtn").addEventListener("click", () => {
@@ -987,11 +987,11 @@ document.getElementById("dashboardBookmarks").addEventListener("click", () => {
   }, 200);
 });
 
-document.getElementById("dashboardStories").addEventListener("click", () => {
+document.getElementById("dashboardArticles").addEventListener("click", () => {
   document.getElementById("dashboardDialog").close();
 
   setTimeout(() => {
-    document.getElementById("myStories").scrollIntoView({
+    document.getElementById("myArticles").scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
@@ -1002,7 +1002,7 @@ document.getElementById("dashboardLikes").addEventListener("click", () => {
   document.getElementById("dashboardDialog").close();
 
   setTimeout(() => {
-    document.getElementById("myLikedStories").scrollIntoView({
+    document.getElementById("myLikedArticles").scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
