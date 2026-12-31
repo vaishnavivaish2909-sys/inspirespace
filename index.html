@@ -87,7 +87,7 @@
 </div>
         <div>
           <div class="eyebrow">THE COMMUNITY JOURNAL</div>
-          <h2>Stories worth <span class="gradient-text">sharing.</span></h2>
+          <h2>Articles worth <span class="gradient-text">sharing.</span></h2>
           <p>Ideas, experiences and useful things from the community.</p>
         </div>
         <button class="text-link" id="allPostsBtn">View all posts <span>→</span></button>
@@ -122,8 +122,8 @@
   <div class="section-heading">
     <div>
       <div class="eyebrow">YOUR CONTRIBUTIONS</div>
-      <h2>My Stories ✍️</h2>
-      <p>Stories you have shared with InspireSpace.</p>
+      <h2>My Articles ✍️</h2>
+      <p>Articles you have shared with InspireSpace.</p>
     </div>
   </div>
   <div class="article-grid" id="myStoriesGrid"></div>
@@ -132,8 +132,8 @@
   <div class="section-heading">
     <div>
       <div class="eyebrow">YOUR FAVOURITES</div>
-      <h2>Liked Stories ❤️</h2>
-      <p>Stories you have liked from the community.</p>
+      <h2>Liked Articles ❤️</h2>
+      <p>Articles you have liked from the community.</p>
     </div>
   </div>
   <div class="article-grid" id="myLikedStoriesGrid"></div>
@@ -257,7 +257,6 @@
     <button type="button" id="authSwitch">Create an account</button>
   </p>
 </dialog>
-<dialog class="info-dialog" id="dashboardDialog"></dialog>
 <dialog class="info-dialog" id="profileDialog">
   <button class="close-dialog" id="closeProfile" aria-label="Close">×</button>
 
@@ -339,6 +338,40 @@
 
   <p id="profileMessage"></p>
 </dialog>
+<dialog class="info-dialog photo-editor-dialog" id="photoEditorDialog">
+
+  <button class="close-dialog" id="closePhotoEditor" aria-label="Close">×</button>
+
+  <div class="eyebrow">PERSONALIZE YOUR PROFILE</div>
+  <h2>Edit Profile Photo</h2>
+
+  <div class="photo-editor-preview">
+    <div class="crop-container" id="cropContainer">
+      <canvas id="photoEditorCanvas"></canvas>
+      <div id="cropSelection"></div>
+    </div>
+  </div>
+
+  <div class="photo-editor-controls">
+    <label for="photoBrightness">Brightness</label>
+    <input type="range" id="photoBrightness" min="50" max="150" value="100">
+
+    <label for="photoContrast">Contrast</label>
+    <input type="range" id="photoContrast" min="50" max="150" value="100">
+  </div>
+
+  <div class="photo-editor-buttons">
+    <button type="button" class="btn btn-secondary" id="rotatePhoto">Rotate</button>
+    <button type="button" class="btn btn-secondary" id="erasePhoto">Erase</button>
+    <button type="button" class="btn btn-secondary" id="undoPhoto">↶ Undo</button>
+    <button type="button" class="btn btn-secondary" id="redoPhoto">↷ Redo</button>
+    <button type="button" class="btn btn-secondary" id="cropPhoto">Crop</button>
+    <button type="button" class="btn btn-primary" id="saveEditedPhoto">Save Changes</button>
+  </div>
+
+</dialog>
+
+
 <dialog class="info-dialog" id="dashboardDialog">
   <button class="close-dialog" id="closeDashboard" aria-label="Close">×</button>
 
@@ -347,7 +380,7 @@
 <div class="dashboard-stats">
   <div class="stat-card">
     <h3 id="myStoryCount">0</h3>
-    <p>My Stories ✍️</p>
+    <p>My Articles ✍️</p>
   </div>
 
   <div class="stat-card">
@@ -357,7 +390,7 @@
 
   <div class="stat-card">
     <h3 id="myLikeCount">0</h3>
-    <p>Liked Stories ❤️</p>
+    <p>Liked Articles ❤️</p>
   </div>
 </div>
   <div class="dashboard-content">
@@ -366,8 +399,8 @@
 
     <button class="btn btn-primary" id="dashboardProfile">My Profile</button>
     <button class="btn btn-primary" id="dashboardBookmarks">My Bookmarks</button>
-    <button class="btn btn-primary" id="dashboardStories">My Stories</button>
-    <button class="btn btn-primary" id="dashboardLikes">Liked Stories</button>
+    <button class="btn btn-primary" id="dashboardStories">My Articles</button>
+    <button class="btn btn-primary" id="dashboardLikes">Liked Articles</button>
   </div>
 </dialog>
 <dialog class="info-dialog" id="readStoryDialog">
