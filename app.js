@@ -111,6 +111,9 @@ function renderPosts() {
     </button>
 
     ${post.canDelete ? `<button class="delete-article-btn" data-delete-id="${post.id}">Delete Article</button>` : ""}
+    <button class="download-pdf-btn" data-download-id="${post.id}">
+  📥 Download PDF
+</button>
   </div>
 </div>
 <div class="article-meta">
@@ -1537,4 +1540,72 @@ document.addEventListener("click", async (event) => {
       saveButton.disabled = false;
     }
   }
+});
+// Download Article as PDF
+document.addEventListener("click", function (event) {
+  const button = event.target.closest(".download-pdf-btn");
+
+  if (!button) return;
+
+  const postId = button.dataset.downloadId;
+
+  const post = posts.find(
+    item => String(item.id) === String(postId)
+  );
+
+  if (!post) {
+    alert("Article not found!");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 20;
+  const textWidth = pageWidth - margin * 2;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+
+  const titleLines = doc.splitTextToSize(
+    post.title,
+    textWidth
+  );
+
+  doc.text(titleLines, margin, 25);
+
+  let y = 25 + titleLines.length * 10;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+
+  doc.text("Author: " + post.author, margin, y);
+  y += 8;
+
+  doc.text("Category: " + post.category, margin, y);
+  y += 15;
+
+  doc.setFontSize(12);
+
+  const contentLines = doc.splitTextToSize(
+    post.content || post.excerpt || "",
+    textWidth
+  );
+
+  contentLines.forEach(line => {
+    if (y > 275) {
+      doc.addPage();
+      y = 20;
+    }
+
+    doc.text(line, margin, y);
+    y += 7;
+  });
+
+  const fileName = post.title
+    .replace(/[^a-z0-9]/gi, "_")
+    .substring(0, 60);
+
+  doc.save(fileName + ".pdf");
 });
