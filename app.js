@@ -1422,37 +1422,22 @@ grid.addEventListener("click", async event => {
     alert("Please log in first.");
     return;
   }
+if (editButton) {
+  const post = posts.find(item =>
+    item.comments.some(comment => comment.id === commentId)
+  );
 
-  if (editButton) {
-    const post = posts.find(item =>
-      item.comments.some(comment => comment.id === commentId)
-    );
+  const comment = post?.comments.find(item => item.id === commentId);
+  if (!comment || !comment.canEdit) return;
 
-    const comment = post?.comments.find(item => item.id === commentId);
-    if (!comment || !comment.canEdit) return;
+  document.getElementById("editCommentText").value = comment.content;
+  document.getElementById("editCommentDialog").dataset.commentId = commentId;
 
-    const updatedContent = prompt("Edit your comment:", comment.content);
-
-    if (updatedContent === null) return;
-
-    if (!updatedContent.trim()) {
-      alert("Comment cannot be empty.");
-      return;
-    }
-
-    const { error } = await supabaseClient
-      .from("comments")
-      .update({ content: updatedContent.trim() })
-      .eq("id", commentId)
-      .eq("user_id", user.id);
-
-    if (error) {
-      alert("Could not edit comment: " + error.message);
-      return;
-    }
-  }
-
-  if (deleteButton) {
+  document.getElementById("editCommentDialog").showModal();
+  return;
+}
+  
+if (deleteButton) {
     if (!confirm("Are you sure you want to delete this comment?")) return;
 
     const { error } = await supabaseClient
@@ -1468,4 +1453,64 @@ grid.addEventListener("click", async event => {
   }
 
   await loadPosts();
+});
+// Custom comment edit dialog controls
+document.addEventListener("click", async (event) => {
+  const dialog = document.getElementById("editCommentDialog");
+  const textarea = document.getElementById("editCommentText");
+
+  // Cancel or close button
+  if (
+    event.target.closest("#cancelEditComment") ||
+    event.target.closest("#closeEditComment")
+  ) {
+    dialog.close();
+    dialog.dataset.commentId = "";
+    return;
+  }
+
+  // Save button
+  if (event.target.closest("#saveEditComment")) {
+    const commentId = dialog.dataset.commentId;
+    const content = textarea.value.trim();
+
+    if (!commentId) return;
+
+    if (!content) {
+      alert("Comment cannot be empty.");
+      return;
+    }
+
+    const saveButton = document.getElementById("saveEditComment");
+    saveButton.disabled = true;
+
+    try {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+
+      if (!user) {
+        alert("Please log in first.");
+        return;
+      }
+
+      const { error } = await supabaseClient
+        .from("comments")
+        .update({ content })
+        .eq("id", commentId)
+        .eq("user_id", user.id);
+
+      if (error) {
+        alert("Could not edit comment: " + error.message);
+        return;
+      }
+
+      dialog.close();
+      dialog.dataset.commentId = "";
+      await loadPosts();
+
+    } catch (error) {
+      alert("Something went wrong: " + error.message);
+    } finally {
+      saveButton.disabled = false;
+    }
+  }
 });
