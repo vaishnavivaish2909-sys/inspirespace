@@ -225,14 +225,25 @@ myLikedArticlesGrid.innerHTML = myLikedArticles.map(post => `
   </article>
 `).join("");
 // Update Dashboard statistics
-document.getElementById("myArticleCount").textContent =
-  posts.filter(post => post.canDelete).length;
+// Update Dashboard statistics
+const myArticleCount = document.getElementById("myArticleCount");
+const myBookmarkCount = document.getElementById("myBookmarkCount");
+const myLikeCount = document.getElementById("myLikeCount");
 
-document.getElementById("myBookmarkCount").textContent =
-  posts.filter(post => post.bookmarkedByMe).length;
+if (myArticleCount) {
+  myArticleCount.textContent =
+    posts.filter(post => post.canDelete).length;
+}
 
-document.getElementById("myLikeCount").textContent =
-  posts.filter(post => post.likedByMe).length;
+if (myBookmarkCount) {
+  myBookmarkCount.textContent =
+    posts.filter(post => post.bookmarkedByMe).length;
+}
+
+if (myLikeCount) {
+  myLikeCount.textContent =
+    posts.filter(post => post.likedByMe).length;
+}
     // Display saved Articles in My Bookmarks
 const bookmarksGrid = document.getElementById("bookmarksGrid");
 
