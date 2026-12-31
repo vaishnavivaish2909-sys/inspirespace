@@ -581,7 +581,7 @@ async function loadPosts() {
   }
   // Get names of members who liked each article
 const { data: likeNames, error: namesError } = await supabaseClient
-  .from("article_like_names")
+  .from("story_like_names")
   .select("post_id, display_name");
 
 if (namesError) {
