@@ -669,7 +669,9 @@ likedByMe: user
   ? postDislikes.some(dislike => dislike.user_id === user.id)
   : false,
   bookmarkedByMe: user
-  ? bookmarksData.some(bookmark => bookmark.post_id === post.id)
+  ? bookmarksData.some(
+      bookmark => String(bookmark.post_id) === String(post.id)
+    )
   : false,
   likedByMe: user
   ? likedArticlesData.some(like => like.post_id === post.id)
