@@ -81,7 +81,7 @@
         <div class="search-container">
   <input
     type="text"
-    id="storySearch"
+    id="articleSearch"
     placeholder="Search Articles by title, author, or category..."
   >
 </div>
@@ -118,7 +118,7 @@
     </section>
 
 
-<section class="articles-section" id="myStories">
+<section class="articles-section" id="myArticles">
   <div class="section-heading">
     <div>
       <div class="eyebrow">YOUR CONTRIBUTIONS</div>
@@ -126,9 +126,9 @@
       <p>Articles you have shared with InspireSpace.</p>
     </div>
   </div>
-  <div class="article-grid" id="myStoriesGrid"></div>
+  <div class="article-grid" id="myArticlesGrid"></div>
 </section> 
- <section class="articles-section" id="myLikedStories">
+ <section class="articles-section" id="myLikedArticles">
   <div class="section-heading">
     <div>
       <div class="eyebrow">YOUR FAVOURITES</div>
@@ -136,7 +136,7 @@
       <p>Articles you have liked from the community.</p>
     </div>
   </div>
-  <div class="article-grid" id="myLikedStoriesGrid"></div>
+  <div class="article-grid" id="myLikedArticlesGrid"></div>
 </section>
 <section class="articles-section" id="myBookmarks">
   <div class="section-heading">
@@ -163,11 +163,11 @@
 <section class="contribute-banner" id="activities">
       <div class="contribute-symbol">✳</div>
       <div class="contribute-copy">
-        <div class="eyebrow light-eyebrow">YOUR STORY MATTERS</div>
+        <div class="eyebrow light-eyebrow">YOUR ARTICLE MATTERS</div>
         <h2>Have something<br>to share with the world?</h2>
-        <p>Publish an idea, tell a story, share an activity or teach the community something new.</p>
+        <p>Publish an idea, tell a Article, share an activity or teach the community something new.</p>
       </div>
-      <button class="btn btn-light btn-large" id="bannerWriteBtn">Share your story <span>→</span></button>
+      <button class="btn btn-light btn-large" id="bannerWriteBtn">Share your Article <span>→</span></button>
       <div class="banner-decoration">INSPIRE<br>SPACE</div>
     </section>
 
@@ -194,31 +194,31 @@
   <dialog class="post-dialog" id="postDialog">
     <form id="postForm" method="dialog">
       <div class="dialog-heading">
-        <div><div class="eyebrow">CONTRIBUTE TO InspireSpace</div><h2>Write a story</h2></div>
+        <div><div class="eyebrow">CONTRIBUTE TO InspireSpace</div><h2>Write a Article</h2></div>
         <button type="button" class="close-dialog" id="closeDialog" aria-label="Close">×</button>
       </div>
       <p class="dialog-intro">Share something useful, interesting or meaningful with the community.</p>
       <label class="form-label">Your name<input name="author" required maxlength="60" placeholder="e.g. Your name"></label>
-      <label class="form-label">Story title<input name="title" required maxlength="100" placeholder="Give your story a clear title"></label>
+      <label class="form-label">Article title<input name="title" required maxlength="100" placeholder="Give your Article a clear title"></label>
       <label class="form-label">Category
         <select name="category" required>
           <option value="Education">Education</option><option value="Technology">Technology</option>
           <option value="Activities">Activities</option><option value="Lifestyle">Lifestyle</option><option value="Other">Other</option>
         </select>
       </label>
-      <label class="form-label">Short description<textarea name="excerpt" required maxlength="180" rows="2" placeholder="A short introduction to your story..."></textarea></label>
-      <label class="form-label">Story content<textarea name="content" required minlength="30" rows="5" placeholder="Write your story here (at least 30 characters)..."></textarea></label>
+      <label class="form-label">Short description<textarea name="excerpt" required maxlength="180" rows="2" placeholder="A short introduction to your Article..."></textarea></label>
+      <label class="form-label">Article content<textarea name="content" required minlength="30" rows="5" placeholder="Write your Article here (at least 30 characters)..."></textarea></label>
       <label class="form-label">
-  Upload story image
+  Upload Article image
   <input
     type="file"
-    name="storyImage"
-    id="storyImage"
+    name="articleImage"
+    id="articleImage"
     accept="image/*"
   >
 </label>
       <div class="notice"><span>ⓘ</span> Demo mode: submissions are saved only in this browser. In the live platform, posts should go to admin review before publication.</div>
-      <div class="dialog-actions"><button type="button" class="btn btn-quiet" id="cancelDialog">Cancel</button><button type="submit" class="btn btn-primary">Submit story <span>→</span></button></div>
+      <div class="dialog-actions"><button type="button" class="btn btn-quiet" id="cancelDialog">Cancel</button><button type="submit" class="btn btn-primary">Submit Article <span>→</span></button></div>
       <p class="form-feedback" id="formFeedback" role="status"></p>
     </form>
   </dialog>
@@ -379,7 +379,7 @@
   <h2>My Dashboard</h2>
 <div class="dashboard-stats">
   <div class="stat-card">
-    <h3 id="myStoryCount">0</h3>
+    <h3 id="myarticleCount">0</h3>
     <p>My Articles ✍️</p>
   </div>
 
@@ -399,18 +399,18 @@
 
     <button class="btn btn-primary" id="dashboardProfile">My Profile</button>
     <button class="btn btn-primary" id="dashboardBookmarks">My Bookmarks</button>
-    <button class="btn btn-primary" id="dashboardStories">My Articles</button>
+    <button class="btn btn-primary" id="dashboardArticles">My Articles</button>
     <button class="btn btn-primary" id="dashboardLikes">Liked Articles</button>
   </div>
 </dialog>
-<dialog class="info-dialog" id="readStoryDialog">
-  <button class="close-dialog" id="closeStoryDialog" aria-label="Close">×</button>
-  <div class="eyebrow">INSPIRESPACE COMMUNITY STORY</div>
-  <img id="readStoryImage" class="read-story-image" src="" alt="Story image">
-  <h2 id="readStoryTitle"></h2>
-  <p id="readStoryAuthor"></p>
-  <p id="readStoryCategory"></p>
-  <div id="readStoryContent"></div>
+<dialog class="info-dialog" id="readArticleDialog">
+  <button class="close-dialog" id="closeArticleDialog" aria-label="Close">×</button>
+  <div class="eyebrow">INSPIRESPACE COMMUNITY ARTICLE</div>
+  <img id="readArticleImage" class="read-Article-image" src="" alt="Article image">
+  <h2 id="readArticleTitle"></h2>
+  <p id="readArticleAuthor"></p>
+  <p id="readArticleCategory"></p>
+  <div id="readArticleContent"></div>
 </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
