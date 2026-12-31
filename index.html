@@ -382,5 +382,26 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
+<dialog id="editCommentDialog" class="edit-comment-dialog">
+
+  <div class="edit-comment-header">
+    <h3>Edit your comment</h3>
+    <button type="button" id="closeEditComment" class="close-edit-comment">×</button>
+  </div>
+
+  <textarea
+    id="editCommentText"
+    maxlength="1000"
+    placeholder="Write your comment..."
+  ></textarea>
+
+  <div class="edit-comment-actions">
+    <button type="button" id="cancelEditComment">Cancel</button>
+    <button type="button" id="saveEditComment">Save Changes</button>
+  </div>
+
+</dialog>
+
+
 </body>
 </html>
