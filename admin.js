@@ -5,7 +5,7 @@ const ADMIN_SUPABASE_KEY = "sb_publishable_i4QosRg5IZXKWPaWkj5RMQ_PoOBQhCH";
 
 const supabaseClient = supabase.createClient(ADMIN_SUPABASE_URL, ADMIN_SUPABASE_KEY);
 
-let allStories = [];
+let allArticles = [];
 
 console.log("InspireSpace Admin Dashboard connected!");
 
@@ -39,7 +39,7 @@ async function checkAdminAccess() {
   await loadAllPosts();
 }
 
-// Load pending stories
+// Load pending articles
 async function loadPendingPosts() {
   const container = document.getElementById("pendingPosts");
 
@@ -49,7 +49,7 @@ async function loadPendingPosts() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    container.textContent = "Could not load stories: " + error.message;
+    container.textContent = "Could not load articles: " + error.message;
     console.error(error);
     return;
   }
@@ -59,7 +59,7 @@ async function loadPendingPosts() {
   );
 
   if (pendingPosts.length === 0) {
-    container.textContent = "No pending stories found.";
+    container.textContent = "No pending articles found.";
     return;
   }
 
@@ -84,7 +84,7 @@ async function loadPendingPosts() {
   `).join("");
 }
 
-// Load all stories
+// Load all articles
 async function loadAllPosts() {
   const container = document.getElementById("allPosts");
 
@@ -94,34 +94,34 @@ async function loadAllPosts() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    container.textContent = "Could not load stories: " + error.message;
+    container.textContent = "Could not load articles: " + error.message;
     console.error(error);
     return;
   }
 
-  allStories = data || [];
-  console.log("All stories loaded:", allStories);
-  displayAllStories("all");
+  allArticles = data || [];
+  console.log("All articles loaded:", allArticles);
+  displayAllArticles("all");
 }
 
-// Display stories according to selected filter
-function displayAllStories(filter) {
+// Display articles according to selected filter
+function displayAllArticles(filter) {
   const container = document.getElementById("allPosts");
 console.log("Selected filter:", filter);
-console.log("Archived stories:", allStories.filter(post => post.archived === true));
-const filteredStories = filter === "archived"
-  ? allStories.filter(post => post.archived == true)
+console.log("Archived articles:", allArticles.filter(post => post.archived === true));
+const filteredArticles = filter === "archived"
+  ? allArticles.filter(post => post.archived == true)
   : filter === "all"
-    ? allStories.filter(post => !post.archived)
-    : allStories.filter(post =>
+    ? allArticles.filter(post => !post.archived)
+    : allArticles.filter(post =>
         post.status.toLowerCase() === filter && !post.archived
       );
-  if (filteredStories.length === 0) {
-    container.textContent = "No stories found.";
+  if (filteredArticles.length === 0) {
+    container.textContent = "No articles found.";
     return;
   }
 
-  container.innerHTML = filteredStories.map(post => `
+  container.innerHTML = filteredArticles.map(post => `
     <article class="article-card" style="padding: 20px; margin-bottom: 20px;">
       <h3>${escapeHTML(post.title)}</h3>
       <p>${escapeHTML(post.excerpt || "")}</p>
@@ -130,10 +130,10 @@ const filteredStories = filter === "archived"
       
       ${post.archived
   ? `<button class="btn btn-primary" data-restore-id="${post.id}">
-       Restore Story
+       Restore Article
      </button>`
   : `<button class="btn btn-quiet" data-archive-id="${post.id}">
-       Archive Story
+       Archive Article
      </button>`
 }
     </article>
@@ -169,7 +169,7 @@ document.getElementById("pendingPosts").addEventListener("click", async (event) 
     .eq("id", postId);
 
   if (error) {
-    alert("Could not update story: " + error.message);
+    alert("Could not update article: " + error.message);
     button.disabled = false;
     button.textContent = newStatus === "published" ? "Approve" : "Reject";
     return;
@@ -177,26 +177,26 @@ document.getElementById("pendingPosts").addEventListener("click", async (event) 
 
   alert(
     newStatus === "published"
-      ? "Story approved successfully!"
-      : "Story rejected successfully!"
+      ? "Article approved successfully!"
+      : "Article rejected successfully!"
   );
 
   await loadPendingPosts();
   await loadAllPosts();
 });
 
-// All Stories filter buttons
-document.querySelector(".story-filters").addEventListener("click", function(event) {
+// All Articles filter buttons
+document.querySelector(".article-filters").addEventListener("click", function(event) {
   const button = event.target.closest("button[data-filter]");
 
   if (!button) return;
 
-  displayAllStories(button.dataset.filter);
+  displayAllArticles(button.dataset.filter);
 });
 
 // Start dashboard
 checkAdminAccess();
-// Delete story
+// Delete Article
 document.getElementById("allPosts").addEventListener("click", async function(event) {
   const button = event.target.closest("button[data-delete-id]");
 
@@ -204,7 +204,7 @@ document.getElementById("allPosts").addEventListener("click", async function(eve
 
   const postId = button.dataset.deleteId;
 
-  const confirmDelete = confirm("Are you sure you want to permanently delete this story?");
+  const confirmDelete = confirm("Are you sure you want to permanently delete this article?");
 
   if (!confirmDelete) return;
 
@@ -217,18 +217,18 @@ document.getElementById("allPosts").addEventListener("click", async function(eve
     .eq("id", postId);
 
   if (error) {
-    alert("Could not delete story: " + error.message);
+    alert("Could not delete Article: " + error.message);
     button.disabled = false;
-    button.textContent = "Delete Story";
+    button.textContent = "Delete Article";
     return;
   }
 
-  alert("Story deleted successfully!");
+  alert("Article deleted successfully!");
 
   await loadPendingPosts();
   await loadAllPosts();
 });
-// Archive story
+// Archive article
 document.getElementById("allPosts").addEventListener("click", async function(event) {
   const button = event.target.closest("button[data-archive-id]");
 
@@ -236,7 +236,7 @@ document.getElementById("allPosts").addEventListener("click", async function(eve
 
   const postId = button.dataset.archiveId;
 
-  const confirmArchive = confirm("Do you want to archive this story?");
+  const confirmArchive = confirm("Do you want to archive this article?");
 
   if (!confirmArchive) return;
 
@@ -249,18 +249,18 @@ document.getElementById("allPosts").addEventListener("click", async function(eve
     .eq("id", postId);
 
   if (error) {
-    alert("Could not archive story: " + error.message);
+    alert("Could not archive article: " + error.message);
     button.disabled = false;
-    button.textContent = "Archive Story";
+    button.textContent = "Archive article";
     return;
   }
 
-  alert("Story archived successfully!");
+  alert("Article archived successfully!");
 
   await loadPendingPosts();
   await loadAllPosts();
 });
-// Restore archived story
+// Restore archived article
 document.getElementById("allPosts").addEventListener("click", async function(event) {
   const button = event.target.closest("button[data-restore-id]");
 
@@ -268,7 +268,7 @@ document.getElementById("allPosts").addEventListener("click", async function(eve
 
   const postId = button.dataset.restoreId;
 
-  if (!confirm("Do you want to restore this story?")) return;
+  if (!confirm("Do you want to restore this article?")) return;
 
   button.disabled = true;
   button.textContent = "Restoring...";
@@ -279,13 +279,13 @@ document.getElementById("allPosts").addEventListener("click", async function(eve
     .eq("id", postId);
 
   if (error) {
-    alert("Could not restore story: " + error.message);
+    alert("Could not restore article: " + error.message);
     button.disabled = false;
-    button.textContent = "Restore Story";
+    button.textContent = "Restore Article";
     return;
   }
 
-  alert("Story restored successfully!");
+  alert("Article restored successfully!");
 
   await loadAllPosts();
   await loadPendingPosts();
