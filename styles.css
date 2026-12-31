@@ -766,3 +766,9 @@ h1,h2,h3,p{margin-top:0}
 .delete-article-btn:hover {
   background: #e6e0ff;
 }
+.bookmark-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
