@@ -269,6 +269,9 @@ bookmarksGrid.innerHTML = savedPosts.map(post => `
       <button class="bookmark-btn" data-bookmark-id="${post.id}">
         🔖 Remove Bookmark
       </button>
+      <button class="download-pdf-btn" data-download-id="${post.id}">
+  📥 Download PDF
+</button>
       <p class="author">By ${escapeHTML(post.author)}</p>
     </div>
   </article>
