@@ -611,3 +611,44 @@ h1,h2,h3,p{margin-top:0}
 .crop-container.erase-mode #cropSelection {
   pointer-events: none;
 }
+/* Article comments */
+.comments-section {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid #e8e8e8;
+}
+
+.comments-section h4 {
+  margin-bottom: 12px;
+  font-size: 16px;
+  color: #333;
+}
+
+.comments-list {
+  margin-bottom: 15px;
+}
+
+.comment-form textarea {
+  width: 100%;
+  min-height: 75px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  resize: vertical;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.comment-submit-btn {
+  margin-top: 8px;
+  padding: 9px 16px;
+  border: none;
+  border-radius: 20px;
+  background: #7046c7;
+  color: white;
+  cursor: pointer;
+}
+
+.comment-submit-btn:hover {
+  background: #5935a5;
+}
