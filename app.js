@@ -136,6 +136,39 @@ function renderPosts() {
 </svg>
   <span class="dislike-count">0</span>
 </button>
+<div class="comments-section" data-comment-post-id="${post.id}">
+  <h4>Comments</h4>
+
+  <div class="comments-list" data-comments-for="${post.id}">
+  ${post.comments.length
+    ? post.comments.map(comment => `
+      <div class="comment-item" data-comment-id="${comment.id}">
+        <strong>${escapeHTML(comment.author)}</strong>
+        <p>${escapeHTML(comment.content)}</p>
+
+        ${comment.canEdit ? `
+          <button class="edit-comment-btn" data-edit-comment="${comment.id}">Edit</button>
+          <button class="delete-comment-btn" data-delete-comment="${comment.id}">Delete</button>
+        ` : ""}
+      </div>
+    `).join("")
+    : "<p class='no-comments'>Be the first to comment!</p>"
+  }
+</div>
+
+  <form class="comment-form" data-comment-form="${post.id}">
+    <textarea
+      name="comment"
+      placeholder="Share your thoughts about this article..."
+      maxlength="1000"
+      required
+    ></textarea>
+
+    <button type="submit" class="comment-submit-btn">
+      Post Comment
+    </button>
+  </form>
+</div>
       </div>
     </article>`).join("");
 grid.querySelectorAll(".like-btn").forEach(button => {
@@ -557,6 +590,23 @@ if (namesError) {
 }
 
   const { data: { user } } = await supabaseClient.auth.getUser();
+  // Load comments for all articles
+const { data: commentsData, error: commentsError } = await supabaseClient
+  .from("comments")
+  .select(`
+    id,
+    post_id,
+    user_id,
+    content,
+    created_at,
+    profiles(display_name)
+  `)
+  .order("created_at", { ascending: true });
+
+if (commentsError) {
+  console.error("Error loading comments:", commentsError.message);
+  return;
+}
 // Get this member's bookmarks
 let bookmarksData = [];
 
@@ -624,7 +674,19 @@ likedByMe: user
   : false,
 likedBy: likeNames
   .filter(like => like.post_id === post.id)
-  .map(like => like.display_name)
+  .map(like => like.display_name),
+
+comments: commentsData
+  .filter(comment => comment.post_id === post.id)
+  .map(comment => ({
+    id: comment.id,
+    user_id: comment.user_id,
+    canEdit: user && comment.user_id === user.id,
+    content: comment.content,
+    author: comment.profiles?.display_name || "InspireSpace Member",
+    created_at: comment.created_at
+  }))
+
     };
   });
 
@@ -706,7 +768,10 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
 const readStoryDialog = document.getElementById("readStoryDialog");
 
 grid.addEventListener("click", event => {
-  if (event.target.closest(".delete-story-btn")) return;
+  if (event.target.closest(
+    ".delete-story-btn, .comments-section, .like-btn, .dislike-btn, .bookmark-btn"
+  )) return;
+
   const card = event.target.closest(".article-card");
   if (!card) return;
 
@@ -1299,4 +1364,108 @@ document.getElementById("deleteProfilePhoto").addEventListener("click", () => {
     "https://via.placeholder.com/120";
 
   document.getElementById("profileAvatar").value = "";
+});
+// Post a comment on an article
+grid.addEventListener("submit", async event => {
+  const form = event.target.closest(".comment-form");
+  if (!form) return;
+
+  event.preventDefault();
+
+  const postId = form.dataset.commentForm;
+  const textarea = form.querySelector('textarea[name="comment"]');
+  const content = textarea.value.trim();
+
+  if (!content) return;
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    alert("Please log in to comment.");
+    loginDialog.showModal();
+    return;
+  }
+
+  const button = form.querySelector(".comment-submit-btn");
+  button.disabled = true;
+
+  const { error } = await supabaseClient
+    .from("comments")
+    .insert({
+      post_id: postId,
+      user_id: user.id,
+      content: content
+    });
+
+  if (error) {
+    alert("Could not post comment: " + error.message);
+    button.disabled = false;
+    return;
+  }
+
+  await loadPosts();
+});
+// Edit or delete your own comments
+grid.addEventListener("click", async event => {
+  const editButton = event.target.closest(".edit-comment-btn");
+  const deleteButton = event.target.closest(".delete-comment-btn");
+
+  if (!editButton && !deleteButton) return;
+
+  const commentId = editButton
+    ? editButton.dataset.editComment
+    : deleteButton.dataset.deleteComment;
+
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (!user) {
+    alert("Please log in first.");
+    return;
+  }
+
+  if (editButton) {
+    const post = posts.find(item =>
+      item.comments.some(comment => comment.id === commentId)
+    );
+
+    const comment = post?.comments.find(item => item.id === commentId);
+    if (!comment || !comment.canEdit) return;
+
+    const updatedContent = prompt("Edit your comment:", comment.content);
+
+    if (updatedContent === null) return;
+
+    if (!updatedContent.trim()) {
+      alert("Comment cannot be empty.");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("comments")
+      .update({ content: updatedContent.trim() })
+      .eq("id", commentId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      alert("Could not edit comment: " + error.message);
+      return;
+    }
+  }
+
+  if (deleteButton) {
+    if (!confirm("Are you sure you want to delete this comment?")) return;
+
+    const { error } = await supabaseClient
+      .from("comments")
+      .delete()
+      .eq("id", commentId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      alert("Could not delete comment: " + error.message);
+      return;
+    }
+  }
+
+  await loadPosts();
 });
