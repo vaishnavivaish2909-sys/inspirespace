@@ -871,7 +871,11 @@ grid.addEventListener("click", async event => {
 
   button.disabled = true;
 
-  const post = posts.find(item => item.id === postId);
+  const post = posts.find(item => String(item.id) === String(postId));
+  if (!post) {
+  console.error("Article not found for bookmark:", postId);
+  return;
+}
 
   if (post.bookmarkedByMe) {
     const { error } = await supabaseClient
