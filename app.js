@@ -237,7 +237,12 @@ document.getElementById("myLikeCount").textContent =
 const bookmarksGrid = document.getElementById("bookmarksGrid");
 
 const savedPosts = posts.filter(post => post.bookmarkedByMe);
-
+console.log("All articles:", posts.length);
+console.log("Saved articles:", savedPosts.length);
+console.log("Bookmark status:", posts.map(post => ({
+  title: post.title,
+  saved: post.bookmarkedByMe
+})));
 bookmarksGrid.innerHTML = savedPosts.map(post => `
   <article class="article-card" data-post-id="${post.id}">
     <div class="article-image">
